@@ -1,0 +1,110 @@
+Raspberries~Raspberries, raw~1 cup~123~fruit
+Blackberries~Blackberries, raw~1 cup~144~fruit
+Cantaloupe melon~Melons, cantaloupe, raw~1 cup, cubes~160~fruit
+Honeydew melon~Melons, honeydew, raw~1 cup, cubes~170~fruit
+Plum~Plums, raw~1 fruit~66~fruit
+Grapefruit~Grapefruit, raw, pink and red, all areas~1/2 fruit~123~fruit
+Clementine~Clementines, raw~1 fruit~74~fruit
+Lime~Limes, raw~1 fruit~67~fruit
+Pomegranate seeds~Pomegranates, raw~1/2 cup~87~fruit
+Cranberries, dried~Cranberries, dried, sweetened~1/4 cup~40~fruit
+Applesauce, unsweetened~Applesauce, canned, unsweetened, without added ascorbic acid (includes USDA commodity)~1/2 cup~122~fruit
+Coconut, fresh~Nuts, coconut meat, raw~1 piece~45~fat
+Figs, dried~Figs, dried, uncooked~2 figs~17~fruit
+Asparagus, cooked~Asparagus, cooked, boiled, drained~1/2 cup~90~veg
+Brussels sprouts, cooked~Brussels sprouts, cooked, boiled, drained, without salt~1/2 cup~78~veg
+Zucchini, cooked~Squash, summer, zucchini, includes skin, cooked, boiled, drained, without salt~1 cup, sliced~180~veg
+Butternut squash, baked~Squash, winter, butternut, cooked, baked, without salt~1 cup, cubes~205~veg
+Pumpkin, canned~Pumpkin, canned, without salt~1/2 cup~123~veg
+Eggplant, cooked~Eggplant, cooked, boiled, drained, without salt~1 cup, cubes~99~veg
+Beets, cooked~Beets, cooked, boiled, drained~1/2 cup, slices~85~veg
+Celery~Celery, raw~2 stalks~80~veg
+Radishes~Radishes, raw~1/2 cup, sliced~58~veg
+Garlic~Garlic, raw~1 clove~3~veg
+Ginger, fresh~Ginger root, raw~1 tbsp~6~veg
+Chili pepper~Peppers, hot chili, red, raw~1 pepper~45~veg
+Collard greens, cooked~Collards, cooked, boiled, drained, without salt~1 cup~190~veg
+Kale, raw~Kale, raw~2 cups~42~veg
+Arugula~Arugula, raw~2 cups~40~veg
+Tomatoes, canned~Tomatoes, red, ripe, canned, packed in tomato juice~1/2 cup~120~veg
+Tomato sauce~Tomato products, canned, sauce~1/2 cup~122~veg
+Spring onions~Onions, spring or scallions (includes tops and bulb), raw~1/4 cup, chopped~25~veg
+Bok choy, cooked~Cabbage, chinese (pak-choi), cooked, boiled, drained, without salt~1 cup~170~veg
+Olives~Olives, ripe, canned (small-extra large)~5 large~22~fat
+Pickle, dill~Pickles, cucumber, dill or kosher dill~1 spear~35~veg
+Oats, dry~Cereals, oats, regular and quick, not fortified, dry~1/2 cup~40~grain
+Barley, cooked~Barley, pearled, cooked~1 cup~157~grain
+Bulgur, cooked~Bulgur, cooked~1 cup~182~grain
+Millet, cooked~Millet, cooked~1 cup~174~grain
+Grits, cooked~Cereals, corn grits, white, regular and quick, enriched, cooked with water, without salt~1 cup~242~grain
+Polenta or cornmeal, dry~Cornmeal, degermed, enriched, yellow~1/4 cup~39~grain
+Flour, all-purpose~Wheat flour, white, all-purpose, enriched, bleached~1/4 cup~31~grain
+English muffin~English muffins, plain, enriched, with ca prop (includes sourdough)~1 muffin~57~grain
+Rye bread~Bread, rye~1 slice~32~grain
+French bread or baguette~Bread, french or vienna (includes sourdough)~1 slice~32~grain
+Waffle, plain~Waffles, plain, frozen, ready -to-heat, toasted~1 waffle~33~grain
+Rice cake, plain~Snacks, rice cakes, brown rice, plain, unsalted~2 cakes~18~grain
+Pretzels~Snacks, pretzels, hard, plain, salted~1 oz~28~grain
+Ground turkey, cooked~Ground turkey, cooked~3 oz~85~protein
+Ground chicken, cooked~Chicken, ground, crumbles, cooked, pan-browned~3 oz~85~protein
+Chicken drumstick, roasted~Chicken, broilers or fryers, drumstick, meat and skin, cooked, roasted~1 drumstick~52~protein
+Chicken wings, roasted~Chicken, broilers or fryers, wing, meat and skin, cooked, roasted~3 wings~102~protein
+Pork tenderloin, roasted~Pork, fresh, loin, tenderloin, separable lean only, cooked, roasted~3 oz~85~protein
+Lamb chop, cooked~Lamb, domestic, loin, separable lean only, trimmed to 1/4" fat, choice, cooked, broiled~3 oz~85~protein
+Cod, cooked~Fish, cod, Atlantic, cooked, dry heat~3 oz~85~protein
+Tilapia, cooked~Fish, tilapia, cooked, dry heat~1 fillet~87~protein
+Sardines, canned in oil~Fish, sardine, Atlantic, canned in oil, drained solids with bone~1 can~92~protein
+Mackerel, cooked~Fish, mackerel, Atlantic, cooked, dry heat~3 oz~85~protein
+Trout, cooked~Fish, trout, rainbow, farmed, cooked, dry heat~3 oz~85~protein
+Crab, cooked~Crustaceans, crab, blue, cooked, moist heat~3 oz~85~protein
+Salami~Salami, cooked, beef and pork~3 slices~37~protein
+Pinto beans, cooked~Beans, pinto, mature seeds, cooked, boiled, without salt~1/2 cup~86~protein
+White beans, cooked~Beans, navy, mature seeds, cooked, boiled, without salt~1/2 cup~91~protein
+Lima beans, cooked~Lima beans, large, mature seeds, cooked, boiled, without salt~1/2 cup~94~protein
+Split peas, cooked~Peas, split, mature seeds, cooked, boiled, without salt~1/2 cup~98~protein
+Egg white~Egg, white, raw, fresh~1 large~33~protein
+Cashews~Nuts, cashew nuts, dry roasted, without salt added~small handful~28~fat
+Pistachios~Nuts, pistachio nuts, dry roasted, without salt added~small handful~28~fat
+Pecans~Nuts, pecans~small handful~28~fat
+Hazelnuts~Nuts, hazelnuts or filberts~small handful~28~fat
+Almond butter~Nuts, almond butter, plain, without salt added~1 tbsp~16~fat
+Tahini~Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)~1 tbsp~15~fat
+Sunflower seeds~Seeds, sunflower seed kernels, dry roasted, without salt~1/4 cup~32~fat
+Pumpkin seeds~Seeds, pumpkin and squash seed kernels, dried~1 oz~28~fat
+Flaxseed, ground~Seeds, flaxseed~1 tbsp~7~fat
+Sesame seeds~Seeds, sesame seeds, whole, dried~1 tbsp~9~fat
+Coconut oil~Oil, coconut~1 tbsp~14~fat
+Vegetable oil~Oil, canola~1 tbsp~14~fat
+Cream cheese~Cheese, cream~2 tbsp~29~dairy
+Sour cream~Cream, sour, cultured~2 tbsp~24~dairy
+Parmesan, grated~Cheese, parmesan, grated~1 tbsp~5~dairy
+Feta~Cheese, feta~1 oz~28~dairy
+Swiss cheese~Cheese, swiss~1 slice~28~dairy
+Goat cheese, soft~Cheese, goat, soft type~1 oz~28~dairy
+Ricotta, part skim~Cheese, ricotta, part skim milk~1/2 cup~124~dairy
+Milk, skim~Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)~1 cup~245~dairy
+Coconut milk, canned~Nuts, coconut milk, canned (liquid expressed from grated meat and water)~1/4 cup~57~fat
+Half and half~Cream, fluid, half and half~2 tbsp~30~dairy
+Whipped cream~Cream, whipped, cream topping, pressurized~2 tbsp~8~dairy
+Soy sauce~Soy sauce made from soy and wheat (shoyu)~1 tbsp~16~other
+Mustard~Mustard, prepared, yellow~1 tsp~5~other
+Barbecue sauce~Sauce, barbecue~2 tbsp~34~other
+Hot sauce~Sauce, ready-to-serve, pepper or hot~1 tsp~5~other
+Vinegar~Vinegar, cider~1 tbsp~15~other
+Italian dressing~Salad dressing, italian dressing, commercial, regular~2 tbsp~29~fat
+Maple syrup~Syrups, maple~1 tbsp~20~other
+Brown sugar~Sugars, brown~1 tsp~5~other
+Chili with beans~Chili con carne with beans, canned entree~1 cup~240~protein
+Tomato soup~Soup, tomato, canned, prepared with equal volume water, commercial~1 cup~244~veg
+Potato salad~Potato salad, home-prepared~1/2 cup~125~veg
+Apple juice~Apple juice, canned or bottled, unsweetened, without added ascorbic acid~1 cup~248~fruit
+Cranberry juice drink~Cranberry juice cocktail, bottled~1 cup~253~other
+Lemonade~Lemonade, frozen concentrate, white, prepared with water~1 cup~248~other
+Hot chocolate~Milk, chocolate beverage, hot cocoa, homemade~1 cup~250~dairy
+Chocolate milk~Milk, chocolate, fluid, commercial, reduced fat, with added vitamin A and vitamin D~1 cup~250~dairy
+Energy drink~Beverages, Energy drink, RED BULL~1 can~258~other
+Trail mix~Snacks, trail mix, regular, with chocolate chips, salted nuts and seeds~1/4 cup~36~fat
+Brownie~Cookies, brownies, commercially prepared~1 square~56~other
+Apple pie~Pie, apple, commercially prepared, enriched flour~1 slice~125~other
+Cheesecake~Cheesecake commercially prepared~1 slice~80~other
+Gummy candy~Candies, gumdrops, starch jelly pieces~10 pieces~36~other

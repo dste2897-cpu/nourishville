@@ -540,7 +540,7 @@ _page = (GAME / "index.html").read_text().replace('src="art.js"', f'src="/art.js
 _at = _page.index('<script src="/art.js')
 PAGE = _page[:_at], _page[_at:]
 JS = "text/javascript"
-app = Starlette(lifespan=lifespan, routes=[Route("/", home), Route("/door", door), Route("/owner", owner_page), Route("/art.js", big(GAME / "art.js", JS)), Route("/three.min.js", big(GAME / "three.min.js", JS)),
+app = Starlette(lifespan=lifespan, routes=[Route("/", home), Route("/door", door), Route("/owner", owner_page), Route("/art.js", big(GAME / "art.js", JS)), Route("/three.min.js", big(GAME / "three.min.js", JS)), Route("/usda.js", big(GAME / "usda.js", JS)),
                                            Route("/live.js", big(HERE / "live.js", JS)), Route("/api/{name}", api, methods=["POST"])])
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", urlsplit(URL).hostname])
 app.add_middleware(GZipMiddleware, minimum_size=2000, compresslevel=5)
