@@ -206,7 +206,7 @@ more(){const L=L_();g.adding=true;const n=EQ.filter(e=>!L.ex.some(x=>x.e===e.id)
 plus(i){const L=L_();L.ex.push(newEx(i));g.i=L.ex.length-1;save();put();draw()},
 cup(){own.write([[own.TD,own.id('c'),{t:'water',at:own.time()}]]);sync(true);draw();re('[data-gy=cup]');say('A cup of water added.')},
 pause(){run('pause',{on:!S.me.sit.paused})},fin(){const n=L_().ex.flatMap(x=>x.sets).filter(s=>!s.ok).length,d=L_().ex.flatMap(x=>x.sets).filter(s=>s.ok).length;if(n&&!g.sure){g.sure=true;say(d?`${n} not ticked. They won't be saved. Tap Finish again to end.`:'Nothing is ticked yet, so only your time will be saved. Tap Finish again to end.');setTimeout(()=>g.sure=false,5000);return}g.sure=false;g.rest=0;run('finish')},
-go(k){g.next=k;enter('street')}};
+go(k){if(at==='home'&&food?.inside){HS.to(k,()=>food.inside(k));return}g.next=k;enter('street')}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gy]');if(!b||b.disabled||moving)return;const d=b.dataset.gy,i=d.indexOf(':');AC2[i<0?d:d.slice(0,i)]?.(i<0?undefined:d.slice(i+1))});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='eqq'){g.q=t.value;$('#eqs').innerHTML=grid()}else if(t.dataset?.set&&L_()){const[i,k]=t.dataset.set.split('.'),v=t.value===''?'':Math.max(0,Math.min(k==='w'?2000:999,+t.value||0));L_().ex[g.i].sets[i][k]=v;save()}});
 document.addEventListener('change',e=>{if(e.target.id==='exn'&&L_()){const x=L_().ex[g.i],was=x.sets.some(s=>s.ok);if(was){L_().ex.splice(g.i+1,0,{e:x.e,n:e.target.value,sets:fill(x.e,e.target.value)});g.i++;say('Added as a new exercise, so your finished sets are kept.')}else{x.n=e.target.value;x.sets=fill(x.e,x.n)}save();draw()}});
