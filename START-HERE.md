@@ -30,7 +30,7 @@ Everything is in the folder `invest-in-you`. This workspace is temporary, so the
 
 | Folder | What's inside |
 |---|---|
-| `app/` | The app. `core.js` rules, `data.js` foods and recipes, `store.js` saving, `own.js` coach and workouts, `gym.js` rooms, equipment and set tracker, `food.js` and `food.css` screens, `art/` pictures |
+| `app/` | The app. `core.js` rules, `data.js` foods and recipes, `store.js` saving, `own.js` coach and workouts, `gym.js` rooms, equipment and set tracker, `habits.js` daily quests, lessons and the daily moment, `food.js` and `food.css` screens, `art/` pictures |
 | `app/preview/` | The finished page that is at the link. Made by `python3 make_preview.py` |
 | `app/tests/` | Automatic checks: `node --test tests/core.test.js` and `node tests/play.js` |
 | `agents/` | The separate member version: AI agents, sign-in, payments and alerts. Not online yet |

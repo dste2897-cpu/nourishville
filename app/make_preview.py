@@ -17,13 +17,13 @@ def fence(css):
         if pre.startswith("@") or re.fullmatch(r"(from|to|[\d.]+%)(\s*,\s*(from|to|[\d.]+%))*", pre):  # animation steps are not selectors
             return m[1] + "{"
         parts = re.split(r",(?![^()]*\))", pre)
-        return ",".join(x if x.strip().startswith(("#", ".conf", ".vh", "body:")) else ":where(#app,#dlg) " + x.strip() for x in parts) + "{"
+        return ",".join(x if x.strip().startswith(("#", ".conf", ".vh", "body:")) else ":where(#app,#dlg,#brop) " + x.strip() for x in parts) + "{"
 
     return re.sub(r"([^{}]+)\{", one, css)
 
 
 js = "\n".join((HERE / f).read_text() for f in ("core.js", "data.js", "foods/foodcat.js", "foodpics.js", "panfacts.js", "store.js"))
-page = page.replace("/*FOOD_CSS*/", fence((HERE / "food.css").read_text())).replace("/*FOOD_JS*/", (HERE / "food.js").read_text().replace("/*PROGPAGE_JS*/", (HERE / "progpage.js").read_text()).replace("/*VILLAGE_JS*/", (HERE / "village.js").read_text())).replace("/*OUTSIDE_JS*/", (HERE / "outside.js").read_text()).replace("/*OWN_JS*/", js + (HERE / "own.js").read_text() + "\n" + (HERE / "gym.js").read_text() + "\n" + (HERE / "program.js").read_text() + "\n" + (HERE / "decor.js").read_text() + "\n" + (HERE / "house.js").read_text() + "\n" + (HERE / "walk.js").read_text() + "\n" + (HERE / "camera.js").read_text() + "\n" + (HERE / "land.js").read_text() + "\n" + (HERE / "chibi.js").read_text() + "\n" + (HERE / "people.js").read_text() + "\n" + (HERE / "lofi.js").read_text() + "\n" + (HERE / "stations.js").read_text() + "\n" + (HERE / "amb.js").read_text() + "\n" + (HERE / "medals.js").read_text())
+page = page.replace("/*FOOD_CSS*/", fence((HERE / "food.css").read_text())).replace("/*FOOD_JS*/", (HERE / "food.js").read_text().replace("/*PROGPAGE_JS*/", (HERE / "progpage.js").read_text()).replace("/*HABITS_JS*/", (HERE / "habits.js").read_text()).replace("/*VILLAGE_JS*/", (HERE / "village.js").read_text())).replace("/*OUTSIDE_JS*/", (HERE / "outside.js").read_text()).replace("/*OWN_JS*/", js + (HERE / "own.js").read_text() + "\n" + (HERE / "gym.js").read_text() + "\n" + (HERE / "program.js").read_text() + "\n" + (HERE / "decor.js").read_text() + "\n" + (HERE / "house.js").read_text() + "\n" + (HERE / "walk.js").read_text() + "\n" + (HERE / "camera.js").read_text() + "\n" + (HERE / "land.js").read_text() + "\n" + (HERE / "chibi.js").read_text() + "\n" + (HERE / "people.js").read_text() + "\n" + (HERE / "lofi.js").read_text() + "\n" + (HERE / "stations.js").read_text() + "\n" + (HERE / "amb.js").read_text() + "\n" + (HERE / "medals.js").read_text())
 page = page.replace('<script src="three.min.js"', '<script src="art.js"></script>\n<script src="three.min.js"').replace('<script src="/three.min.js"', '<script src="art.js"></script>\n<script src="/three.min.js"')
 assert page.count(tag + "null") == 1
 (OUT).mkdir(exist_ok=True)
