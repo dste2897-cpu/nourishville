@@ -52,7 +52,7 @@ def tick(db, path, now=None, api=None):
 def warn(db, day, text):
     """Something wrong with the computer itself. The phone first, because a full disk can stop it being written down."""
     try:
-        notify.tell_owner(db, "Invest In You: check your town", "The town's computer needs a look. Open the app.", by_email=True)
+        notify.tell_owner(db, f"{notify.BRAND}: check your town", "The town's computer needs a look. Open the app.", by_email=True)
         db.raise_once("system", None, str(day), "normal", "[system] " + text)
     except sqlite3.Error as e:
         print("Could not save a warning:", type(e).__name__, file=sys.stderr, flush=True)

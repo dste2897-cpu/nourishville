@@ -115,7 +115,7 @@ def _set_password(db, uid, pw):
     db.run("DELETE FROM devices WHERE user_id=?", uid)
     db.run("DELETE FROM resets WHERE user_id=? AND kind='reset'", uid)
     u = db.one("SELECT * FROM users WHERE id=?", uid)
-    notify.mail(db, u["email"], "Your password was changed", "The password for your Invest In You account was just changed. If that wasn't you, reply to your team straight away or reset it here:\n\n" + notify.url())
+    notify.mail(db, u["email"], "Your password was changed", f"The password for your {notify.BRAND} account was just changed. If that wasn't you, reply to your team straight away or reset it here:\n\n" + notify.url())
     return _session(db, u)
 
 
@@ -147,14 +147,14 @@ def forgot(db, email, ip):
     limit(db, f"forgot:{email}", 3, 60)
     u = db.one("SELECT * FROM users WHERE email=?", email)
     if u:
-        notify.mail(db, u["email"], "Reset your Invest In You password", f"Choose a new password here. The link works once, for one hour:\n\n{notify.url()}/#reset-{reset_link(db, u['id'])}\n\nIf you didn't ask for this, you can ignore it.", hours=1)
+        notify.mail(db, u["email"], f"Reset your {notify.BRAND} password", f"Choose a new password here. The link works once, for one hour:\n\n{notify.url()}/#reset-{reset_link(db, u['id'])}\n\nIf you didn't ask for this, you can ignore it.", hours=1)
     return "If that email has an account, a link is on its way."
 
 
 def send_confirm(db, uid):
     u = db.one("SELECT * FROM users WHERE id=?", uid)
     if notify.mail_on() and not u["verified"]:
-        notify.mail(db, u["email"], "Confirm your email for Invest In You", f"Confirm this is your email address. The link works for 24 hours:\n\n{notify.url()}/#confirm-{_token(db, uid, 'confirm', CONFIRM_HOURS * 3600)}\n\nIf you didn't sign up, you can ignore this.")
+        notify.mail(db, u["email"], f"Confirm your email for {notify.BRAND}", f"Confirm this is your email address. The link works for 24 hours:\n\n{notify.url()}/#confirm-{_token(db, uid, 'confirm', CONFIRM_HOURS * 3600)}\n\nIf you didn't sign up, you can ignore this.")
 
 
 def resend(db, user):

@@ -1,21 +1,21 @@
 # Render reads this file to set everything up. Step-by-step guide: RENDER.md
 services:
   - type: web
-    name: invest-in-you
+    name: nourishville
     runtime: python
     plan: 0.5c-512mb        # $7 a month when this was written. A disk needs a paid plan
-    buildCommand: pip install -r app/requirements.txt
-    startCommand: uvicorn server:app --app-dir app --host 0.0.0.0 --port $PORT --workers 1
+    buildCommand: pip install -r app/requirements.txt && python app/make_preview.py
+    startCommand: uvicorn nourish:app --app-dir app --host 0.0.0.0 --port $PORT --workers 1
     healthCheckPath: /healthz
     disk:
-      name: town-data
+      name: nourishville-data
       mountPath: /var/data   # only files in here survive a restart
       sizeGB: 1
     envVars:
       - key: PYTHON_VERSION
         value: 3.13.18
       - key: IIY_DB
-        value: /var/data/town.db
+        value: /var/data/nourishville.db
       - key: IIY_KEY         # locks private text. Copy it somewhere safe. To change it, see Encryption in agents/README.md
         generateValue: true
       # Render asks for these once, when you first set this up
@@ -25,4 +25,4 @@ services:
         sync: false
       - key: IIY_TZ
         sync: false
-      # Keys for Claude, Stripe, alerts and email are added later on the Environment page. RENDER.md lists them
+      # Keys for Claude, alerts and email are added later on the Environment page. RENDER.md lists them

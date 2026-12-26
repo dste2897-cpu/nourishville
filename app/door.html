@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NourishVille: sign in</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:20px 16px;background:linear-gradient(#58b9f2,#cdf0ff 55%,#8fd66a 55%,#6cc04f);color:#5a4025;font:400 17px/1.45 Fredoka,ui-rounded,system-ui,sans-serif}
+main{width:min(430px,100%);background:#fffaf0;border:5px solid #fff;border-radius:32px;padding:24px 22px;display:grid;gap:14px;box-shadow:0 10px 0 #dcc48e}
+h1{margin:0;font-size:34px;font-weight:700;line-height:1.05;color:#4b321a}h2{margin:0;font-size:22px;font-weight:600}p{margin:0}.s{font-size:15px;color:#76603f}
+form{display:grid;gap:12px}label{display:grid;gap:4px;font-weight:500}input:not([type=checkbox]){font:inherit;width:100%;min-height:48px;padding:8px 14px;border-radius:16px;border:2px solid #e0cda0;background:#fff;color:inherit}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px}.ck input{width:24px;height:24px;flex:none;accent-color:#3f8f2a}
+button{font:inherit;cursor:pointer}.go{min-height:54px;border:0;border-radius:27px;background:#7ddc62;color:#17380c;font-weight:600;font-size:19px;box-shadow:0 5px 0 #4faf38}.go:active{transform:translateY(3px);box-shadow:0 2px 0 #4faf38}.go:disabled{opacity:.6}
+.tx{border:0;background:none;color:#2c6b1c;text-decoration:underline;min-height:44px;padding:4px;font-weight:500}.err{color:#a92c1d;font-weight:500}:focus-visible{outline:3px solid #6f3fc6;outline-offset:2px}[hidden]{display:none!important}
+</style></head><body><main id="m"></main>
+<script>
+const S=/*SETTINGS*/null||{},$=q=>document.querySelector(q),H=location.hash,tok=(H.match(/^#(reset|confirm)-([\w-]+)$/)||[]);let mode=tok[1]==='reset'?'reset':location.hash==='#join'?'signup':'login',err='',msg='';/* they chose to sign out, so nothing of theirs stays on this device. Done here, once the game can't write any more */
+if(H==='#bye')try{for(const k of Object.keys(localStorage))if(/^(nv-|nourishville-)/.test(k))localStorage.removeItem(k)}catch(e){}
+if(H)history.replaceState(null,'','/door');
+async function call(n,b){let r;try{r=await fetch('/api/'+n,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)})}catch(e){throw Error("The app can't reach the internet right now.")}const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Something went wrong. Try again.');return j}
+const pw=(l,ac,h='')=>`<label>${l}<input id="p" type="password" autocomplete="${ac}" required ${ac==='new-password'?'minlength="10"':''}>${h}</label>`,em='<label>Email<input id="e" type="email" autocomplete="username" required maxlength="200"></label>',t10='<span class="s" style="font-weight:400">10 characters or more</span>';
+const V={login:()=>['Sign in',em+pw('Password','current-password'),'Sign in',`<button class="tx" data-m="signup">New here? Make an account</button><button class="tx" data-m="forgot">Forgot your password?</button>`],
+ signup:()=>['Make an account',(S.invite?'<label>Invite code<input id="i" required autocomplete="off" maxlength="60"></label>':'')+em+pw('Password','new-password',t10)+'<label class="ck"><input id="a" type="checkbox" required><span>I am 18 or older</span></label>','Create my town',`<p class="s">Your log is encrypted, and other members can't see it. When you use the Coach or a food estimate, those words or photos are sent to Claude, an AI made by Anthropic, to answer you.${S.invite?' <b>This is a test version, so please use made-up health details.</b>':''} NourishVille is not medical care.</p><button class="tx" data-m="login">I already have an account</button>`],
+ forgot:()=>['Reset your password',S.mail?em:'<p>Ask the person who invited you for a new sign-in link.</p>',S.mail?'Email me a link':'','<button class="tx" data-m="login">Back to sign in</button>'],
+ reset:()=>['Choose a password',pw('New password','new-password',t10),'Save and sign in','']};
+function draw(){const[h,f,b,x]=V[mode]();$('#m').innerHTML=`<h1>NourishVille</h1><h2>${h}</h2><p id="msg" role="status" ${msg?'':'hidden'}></p><p id="err" class="err" role="alert" ${err?'':'hidden'}></p><form>${f}${b?`<button class="go">${b}</button>`:''}</form>${x}`;$('#msg').textContent=msg;$('#err').textContent=err}
+document.addEventListener('click',e=>{const m=e.target.dataset?.m;if(m){mode=m;err=msg='';draw()}});
+document.addEventListener('submit',async e=>{e.preventDefault();const b=$('.go'),v=i=>$(i)?.value||'';b.disabled=true;err=msg='';try{const r=await call(mode,{email:v('#e'),password:v('#p'),invite:v('#i'),adult:!!$('#a')?.checked,token:tok[2]});if(mode==='forgot'){msg=r.message;mode='login';draw();return}location.replace(r.role==='owner'?'/owner':'/')}catch(x){err=x.message;$('#err').textContent=err;$('#err').hidden=false;b.disabled=false}});
+draw();if(tok[1]==='confirm')call('confirm',{token:tok[2]}).then(r=>{msg=r.message+' You can carry on.';draw()},x=>{err=x.message;draw()});
+</script></body></html>

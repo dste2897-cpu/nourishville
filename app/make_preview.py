@@ -3,7 +3,7 @@ import base64, json, shutil, sys
 from pathlib import Path
 HERE = Path(__file__).parent
 OUT = HERE / (sys.argv[1] if len(sys.argv) > 1 else "preview")
-data = {"safety": json.loads((HERE.parent / "agents" / "iiy" / "safety_patterns.json").read_text())}
+data = {"ai": json.loads((HERE / "ai.json").read_text()), "safety": json.loads((HERE.parent / "agents" / "iiy" / "safety_patterns.json").read_text())}
 page, tag = (HERE / "index.html").read_text(), '<script id="demo" type="application/json">'
 
 
@@ -23,7 +23,7 @@ def fence(css):
 
 
 js = "\n".join((HERE / f).read_text() for f in ("core.js", "data.js", "store.js"))
-page = page.replace("/*FOOD_CSS*/", fence((HERE / "food.css").read_text())).replace("/*FOOD_JS*/", (HERE / "food.js").read_text().replace("/*PROGPAGE_JS*/", (HERE / "progpage.js").read_text()).replace("/*VILLAGE_JS*/", (HERE / "village.js").read_text())).replace("/*OUTSIDE_JS*/", (HERE / "outside.js").read_text()).replace("/*OWN_JS*/", js + (HERE / "own.js").read_text() + "\n" + (HERE / "gym.js").read_text() + "\n" + (HERE / "program.js").read_text() + "\n" + (HERE / "decor.js").read_text() + "\n" + (HERE / "house.js").read_text() + "\n" + (HERE / "walk.js").read_text() + "\n" + (HERE / "camera.js").read_text() + "\n" + (HERE / "land.js").read_text() + "\n" + (HERE / "chibi.js").read_text() + "\n" + (HERE / "lofi.js").read_text() + "\n" + (HERE / "stations.js").read_text() + "\n" + (HERE / "amb.js").read_text() + "\n" + (HERE / "medals.js").read_text())
+page = page.replace("/*FOOD_CSS*/", fence((HERE / "food.css").read_text())).replace("/*FOOD_JS*/", (HERE / "food.js").read_text().replace("/*PROGPAGE_JS*/", (HERE / "progpage.js").read_text()).replace("/*VILLAGE_JS*/", (HERE / "village.js").read_text())).replace("/*OUTSIDE_JS*/", (HERE / "outside.js").read_text()).replace("/*OWN_JS*/", js + (HERE / "own.js").read_text() + "\n" + (HERE / "gym.js").read_text() + "\n" + (HERE / "program.js").read_text() + "\n" + (HERE / "decor.js").read_text() + "\n" + (HERE / "house.js").read_text() + "\n" + (HERE / "walk.js").read_text() + "\n" + (HERE / "camera.js").read_text() + "\n" + (HERE / "land.js").read_text() + "\n" + (HERE / "chibi.js").read_text() + "\n" + (HERE / "people.js").read_text() + "\n" + (HERE / "lofi.js").read_text() + "\n" + (HERE / "stations.js").read_text() + "\n" + (HERE / "amb.js").read_text() + "\n" + (HERE / "medals.js").read_text())
 page = page.replace('<script src="three.min.js"', '<script src="art.js"></script>\n<script src="three.min.js"').replace('<script src="/three.min.js"', '<script src="art.js"></script>\n<script src="/three.min.js"')
 assert page.count(tag + "null") == 1
 (OUT).mkdir(exist_ok=True)

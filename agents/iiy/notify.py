@@ -5,6 +5,7 @@ from email.message import EmailMessage
 
 REMIND_MINUTES, OFTEN, LATER_MINUTES, GAP_SECONDS, GIVE_UP_HOURS = 15, 12, 60, 60, 24  # every 15 minutes 12 times, then hourly until handled
 env = os.environ.get
+BRAND = env("IIY_APP", "Invest In You")
 url = lambda: env("IIY_URL", "http://localhost:8000").rstrip("/")
 mail_on = lambda: bool(env("SMTP_HOST") and env("MAIL_FROM"))
 push_on = lambda: bool(env("NTFY_URL"))
@@ -77,7 +78,7 @@ def urgent(db, esc_id):
 def test(db):
     if not (push_on() or mail_on()):
         raise ValueError("Phone alerts and email aren't set up yet.")
-    if not tell_owner(db, "Invest In You test", "Your alerts work.", by_email=True):
+    if not tell_owner(db, f"{BRAND} test", "Your alerts work.", by_email=True):
         raise ValueError("The test didn't go through. Check the alert settings.")
     return "Sent. Check your phone and email."
 
@@ -100,7 +101,7 @@ def _alerts(db, now):
     if not due or not (push_on() or mail_on()) or now - float(db.setting("last_alert", 0)) < GAP_SECONDS:
         return
     n = db.one("SELECT COUNT(*) n FROM alerts")["n"]
-    ok = tell_owner(db, "Urgent: Invest In You", f"{n} urgent {'thing needs' if n == 1 else 'things need'} you now. Open the app.", by_email=any(not a["tries"] for a in due))
+    ok = tell_owner(db, f"Urgent: {BRAND}", f"{n} urgent {'thing needs' if n == 1 else 'things need'} you now. Open the app.", by_email=any(not a["tries"] for a in due))
     db.set("last_alert", str(now))
     for a in due:
         db.run("UPDATE alerts SET tries=tries+?, next_at=? WHERE escalation_id=?", int(ok), now + ((REMIND_MINUTES if a["tries"] + 1 < OFTEN else LATER_MINUTES) * 60 if ok else GAP_SECONDS), a["escalation_id"])
@@ -110,7 +111,7 @@ def daily(db):
     """One plain email a day when something is waiting, so nobody is stuck on a decision you haven't seen."""
     n = db.one("SELECT (SELECT COUNT(*) FROM approvals WHERE status='waiting')+(SELECT COUNT(*) FROM escalations WHERE status='open') n")["n"]
     for o in db.all("SELECT email FROM users WHERE role='owner'") if n else []:
-        mail(db, o["email"], f"Invest In You: {n} waiting for you", f"{n} {'thing is' if n == 1 else 'things are'} waiting for your decision.\n\n{url()}")
+        mail(db, o["email"], f"{BRAND}: {n} waiting for you", f"{n} {'thing is' if n == 1 else 'things are'} waiting for your decision.\n\n{url()}")
 
 
 def status(db):
