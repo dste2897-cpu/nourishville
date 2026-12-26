@@ -13,7 +13,9 @@ const o={P:null,F:null,TD:C.iso(new Date()),example:false,LS,watch:null,
   const led=Object.fromEntries(by('led-').map(x=>[x.id,x]));const set={...SET,...one('set',{})},al=new Set(set.al),pan={...one('pan',{}).v};delete set.u;/* one record per setting and per pantry item, so two devices never undo each other */for(const x of by('set-'))if(x.id.startsWith('set-al-'))x.v?al.add(x.id.slice(7)):al.delete(x.id.slice(7));else set[x.id.slice(4)]=x.v;set.al=[...al];for(const x of by('pan-'))x.v==null?delete pan[x.k]:pan[x.k]=x.v;
   o.P={set,led,breaks:by('brk-'),foods:by('food-'),ffav:by('ffav-').filter(x=>x.f),smeals:by('smeal-').filter(x=>x.foods?.length),favs:new Set(by('fav-').filter(x=>x.on).map(x=>x.r)),plans:by('plan-'),pan,look:{...FIRST,...one('look',{}).v},train:one('train',null),prog:one('prog',{}).v||null,decor:one('decor',{}).v||null,chat:one('chat',{}).v||[],mine:(one('mypets',{}).v||[]).slice(0,3),active:one('pets',{}).v||['broccy','aqua','proteo'],hold:one('hold',{}).on||false};
   o.F=C.fold({led,breaks:o.P.breaks},days,o.TD);mirror();return turned},
- write(ops){const b=st.write(ops);o.refresh();return b},
+ /* who was with you when you did it, for the pets' perks */
+ withP(){const r={};if(o.P&&o.F){for(const k of o.P.active)if(C.PERK[k])r[k]=1+Math.min(2,Math.floor((o.F.pets[k]?.lv||1)/5));for(const p of o.P.mine)if(C.PERK[p.k])r[p.k]=1}return r},
+ write(ops){for(const[k,i,v]of ops)if(v&&/^\d{4}-/.test(k)&&['meal','water','move','rest'].includes(v.t)){const w=st.item(k,i);if(w&&!w.del){if(w.pk)v.pk=w.pk}else v.pk??=o.withP()}const b=st.write(ops);o.refresh();return b},
  set(ch){const ops=[];for(const k in ch)if(k==='al'){const was=o.P.set.al;for(const a of new Set([...was,...ch.al]))if(was.includes(a)!==ch.al.includes(a))ops.push(['profile','set-al-'+a,{v:ch.al.includes(a)}])}else ops.push(['profile','set-'+k,{v:ch[k]}]);return o.write(ops)},
  hash(k){let h=7;for(const c of k)h=(h*31+c.codePointAt(0))>>>0;return h.toString(36)},
  panOp(k,v){let h=7;for(const c of k)h=(h*31+c.codePointAt(0))>>>0;return['profile','pan-'+h.toString(36),{k,v}]},

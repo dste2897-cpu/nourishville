@@ -482,7 +482,7 @@ class Headers:
     async def __call__(self, scope, receive, send):
         async def out(m):
             if m["type"] == "http.response.start":
-                h = [("content-security-policy", CSP), ("x-content-type-options", "nosniff"), ("referrer-policy", "no-referrer"), ("permissions-policy", "geolocation=(), microphone=()")]
+                h = [("content-security-policy", CSP), ("x-content-type-options", "nosniff"), ("referrer-policy", "no-referrer"), ("permissions-policy", "geolocation=(self), microphone=()")]
                 if not any(k.lower() == b"cache-control" for k, _ in m["headers"]):
                     h.append(("cache-control", "no-store"))
                 if HTTPS:

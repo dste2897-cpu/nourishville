@@ -15,6 +15,10 @@ const TWN={center:'fillMove',falls:'fillWater',garden:'veg',market:'fruit',kitch
 /* how much of its habit a building needs to leave a level, and what the finishing touch costs */
 /* the first two levels come quickly, so a new village visibly grows in its first days */
 const EASY=[0,.35,.65],needs=(k,lv)=>Math.max(1,Math.round(STEP[k]*(EASY[lv]??1+.2*(lv-1)))),cost=lv=>lv*10,lvNeed=lv=>lv*175+350;
+/* what each pet adds. [what for, coins, times a day]. The item remembers who was with you, so swapping pets never changes the past.
+   Always small and capped, and never for doing more than a sensible day */
+const PERK={broccy:['veg',2,2],aqua:['cup',1,4],proteo:['protein',2,2],sunny:['breakfast',4,1],nutrina:['mix',3,1],fiberon:['grain',2,2],glowbi:['any',3,1],zenza:['rest',8,1],vitalis:['move',4,1],bunny:['fruit',2,2],dragon:['meal',1,4],dog:['move',4,1],cat:['rest',8,1],rabbit:['veg',2,2],bird:['breakfast',4,1],guinea:['fruit',2,2],tortoise:['cup',1,4]},PERKMAX=12;
+const perks=L=>{const n={};let c=0;for(const i of L)for(const p in i.pk||{}){const q=PERK[p];if(!q||(n[p]||0)>=q[2])continue;const g=i.t==='meal'?new Set((i.foods||[]).map(f=>f.g)):null,w=q[0],ok=w==='any'?['meal','water','move','rest'].includes(i.t):w==='cup'?i.t==='water':w==='rest'?i.t==='rest':w==='move'?i.t==='move'&&+i.m>=10:!g?false:w==='meal'?true:w==='breakfast'?i.k==='breakfast':w==='mix'?[...g].filter(x=>FOOD.includes(x)).length>=3:g.has(w);if(ok){n[p]=(n[p]||0)+1;c+=q[1]+Math.max(0,Math.min(2,(+i.pk[p]||1)-1))}}return Math.min(PERKMAX,c)};
 const live=day=>Object.entries(day?.items||{}).filter(([,i])=>i&&!i.del).map(([id,i])=>({id,...i})).sort((a,b)=>(a.at||'')<(b.at||'')?-1:(a.at||'')>(b.at||'')?1:a.id<b.id?-1:1);
 /* a meal's numbers are the sum of its foods; foods without numbers are counted, never guessed */
 const NUT=['k','p','c','f','fb'];
@@ -28,7 +32,7 @@ function day(d){const L=live(d),meals=L.filter(i=>i.t==='meal'),moves=L.filter(i
  const o={d:d?.d,meals,moves,care,cups:L.filter(i=>i.t==='water').length,rest:L.some(i=>i.t==='rest'),sleep:L.filter(i=>i.t==='sleep').at(-1)||null,moved:moves.reduce((s,m)=>s+(+m.m||0),0),nut:sum(meals.map(mealSum))};
  o.active=!!(meals.length||moves.length||o.cups||o.rest);
  const g=new Set;for(const m of meals)for(const f of m.foods||[])g.add(f.g);o.groups=g;
- o.coins=Math.min(meals.length,CAP.meals)*COIN.meal+Math.max(Math.min(o.moved,CAP.move),o.rest?COIN.rest:0);
+ o.coins=Math.min(meals.length,CAP.meals)*COIN.meal+Math.max(Math.min(o.moved,CAP.move),o.rest?COIN.rest:0)+(o.perk=perks(L));
  o.xp=meals.slice(0,CAP.meals).reduce((s,m)=>s+mealXp(m),0)+Math.max(Math.min(o.moved,CAP.move),o.rest?XPS.rest:0)+Math.min(o.cups,CAP.cups)*XPS.cup;
  return o}
 /* a sleep score from two honest inputs: the hours (up to 70) and how it felt (up to 30). 7 to 9 hours gets full marks */
@@ -64,5 +68,5 @@ function range(S,today,n){const L=[];for(let i=n-1;i>=0;i--){const d=add(today,-
 /* two copies of the same record: the newer version of each item wins, and nothing is lost */
 const newer=(a,b)=>!a?b:!b?a:(b.u||0)>(a.u||0)?b:a;
 function merge(a,b){if(!a)return b;if(!b)return a;const items={...a.items};for(const id in b.items||{})items[id]=newer(items[id],b.items[id]);return{...a,...b,items}}
-return{sleepScore,pad,iso,noon,add,gap,day,fold,range,streaks,total,mealSum,sum,merge,newer,needs,cost,lvNeed,extras,mealXp,live,CAP,COIN,XPS,GROUPS,FOOD,TWN,LAND,NUT}})();
+return{PERK,PERKMAX,perks,sleepScore,pad,iso,noon,add,gap,day,fold,range,streaks,total,mealSum,sum,merge,newer,needs,cost,lvNeed,extras,mealXp,live,CAP,COIN,XPS,GROUPS,FOOD,TWN,LAND,NUT}})();
 if(typeof module!=='undefined')module.exports=CORE;
