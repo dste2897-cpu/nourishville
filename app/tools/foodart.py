@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL import Image,ImageEnhance
 R=Path(sys.argv[1]);A=Path(__file__).resolve().parent.parent/"art"
 N={"scramble":["f_scramble","scramble"],"oat":["f_oat","m_oat"],"toast":["m_toast"],"chicken":["f_chicken","bowl"],"salad":["f_salad"],"lentil":["f_lentil"],"teriyaki":["f_teriyaki"],"curry":["f_curry"],"jollof":["m_jollof"],"bowl":["f_smoothie"],"apple":["m_apple"],"chbowl":["m_bowl"],"salmon":["m_salmon"],"yog":["m_yogurt"],"s1":["s1"],"s2":["s2"],"s3":["s3"],"s4":["s4"]}
-NEW=["eggwrap","quesa","tunabean","pnoodle","tray","stuffed","minestrone","hummusplate","bites","parfait","fruitsalad","apples"]
+NEW=["eggwrap","quesa","tunabean","pnoodle","tray","stuffed","minestrone","hummusplate","bites","parfait","fruitsalad","apples","shak","tacos","ricebowl","tagine"]
 N.update({k:[f"f_{k}"] for k in NEW})
 ONLY=sys.argv[2:]
 if ONLY:N={k:N[k] for k in ONLY}

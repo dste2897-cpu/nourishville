@@ -72,3 +72,9 @@ While you work out, run or walk, the camera stays near your character. The camer
 ## The sunny look
 
 Soft rounded 3D shapes, a low camera that follows your character, land that curves away, and place labels that float over each spot. Code: `app/village.js` (world, camera, labels), `app/food.css` (menus). The 3D-style menu icons are made by `app/tools/icons.html` and `app/tools/icons.js`. Still to come from the design plan: character and pet designer, home decorating, badge book.
+
+## Upgrades, round 3: Recipe Café and the whole town
+- `app/round3.js`: the café's levels, the cookbook and notes, your own recipes, the town rewards page and the evening market shop.
+- `app/fest.js`: the 3D side: gym roof deck, lanterns, evening market, golden statue and festival, fireworks.
+- Own recipes are saved as `profile/rcp-…` and cookbook notes as `profile/cnote-…`, private to each person.
+- Town levels: 5 roof, 7 evening market (5 to 10 PM), 10 festival, 15 fireworks (after dark). All just for fun, no coins.
