@@ -47,6 +47,7 @@ Everything is in the folder `invest-in-you`. This workspace is temporary, so the
 - The first time you open the app in the morning (4am to noon, after at least 3 hours away), your character wakes up and asks how you slept. The score uses only the hours and the answer given; nothing measures sleep.
 - The alarm rings only while the app is open on screen. A closed web page cannot ring a phone. "Add to my calendar" gives a phone alert at the same time.
 - Code: `app/house.js`. Rooms and spots: `app/gym.js`.
+- What each upgrade gives (House, Town Grill, Harmony Garden so far): `app/upgrades.js`. The extra rooms: `app/rooms.js`. The planting beds: `app/grow.js`. Tracking is never locked behind a level.
 
 ## Rooms and daylight
 - Rooms fill in order. Whoever walks in is placed in the first one with space; there is nothing to choose (`free` in `app/gym.js`).

@@ -329,10 +329,111 @@ def port(R,H,f,top=0):
     heap(rad*.86,.6 if top else .02,z+.02,int(46*f)+8,lambda p,a,i,r:dice(p,r,('carrot','pep','onion')[i%3],.12) if i%4 else grain(p,r,'len',.12),4)
     for i in range(3+int(4*f)):
         a=i*2.4;q=rad*.62*math.sqrt((i+.3)/7);broc(V((q*math.cos(a),q*math.sin(a),z+.1+((.6*(1-(q/1.42)**2)) if top else 0))),(0,0,i),.24,i)
-D={'salmon':D_salmon,'yog':D_yog,'bowl_s':lambda:port(1,1,.14),'bowl_m':lambda:port(1,1,.45),'bowl_l':lambda:port(1,1,1),'bowl_xl':lambda:port(1,1,1,1),'scramble':D_scramble,'oat':D_oat,'toast':D_toast,'chicken':D_chicken,'salad':D_salad,'lentil':D_lentil,'teriyaki':D_teriyaki,'curry':D_curry,'jollof':D_jollof,'bowl':D_bowl,'apple':D_apple,'chbowl':D_chbowl,'s1':S1,'s2':S2,'s3':S3,'s4':S4}
+# ---- recipes that open when the Grill and the Garden grow
+def tort():return mat('tort','#f4dcaa','#c98a45',scale=3.2,rough=.7,sss=.15,coat=0,bump=.35,bs=14,vary=.03,lo=.46,hi=.72)
+def bean(p,r,c='bbn',s=.12):
+    m={'bbn':lambda:mat('bbn','#3a2733','#251820',rough=.3,coat=.5,bump=.05,sss=.05),'wbn':lambda:mat('wbn','#fff3d9','#f0dcb4',rough=.35,coat=.35,bump=.06,sss=.3),'kbn':lambda:mat('kbn','#a8323a','#7c1f29',rough=.28,coat=.5,bump=.05,sss=.15),'chk':lambda:mat('chk','#f0cb84','#d29a4a',scale=5,rough=.5,coat=.15,bump=.25,sss=.25)}[c]()
+    return obj(blob('bn'+c,(1,.66,.6) if c!='chk' else (1,.95,.92),.1,1.4,3,3),m,p,rr(r),s*r.uniform(.9,1.12))
+def cheddar():return mat('ched','#ffc23c','#f7a51e',scale=3,rough=.3,coat=.4,bump=.12,bs=10,sss=.4,vary=.04)
+def peas(p,r,s=.09):return obj(blob('pea',(1,1,1),.05,2,1,3),mat('pea','#7fcb3c','#55a826',rough=.3,coat=.4,bump=.1,sss=.4,rad=(.5,1,.2)),p,rr(r),s)
+def strip(p,rot,s=.34):return obj(block('strip2',(1,.2,.13),.35,.1,1.2),mat('pep','#ef3f2a','#d42a1c',rough=.18,coat=.8,bump=.05,sss=.3),p,rot,s)
+def D_eggwrap():
+    plate('#fff4e0','#f08a3c');cloth('#ffc98f');r=random.Random(4)
+    for x,y,a in((-.45,.22,.35),(.42,-.32,.35)):
+        e=bpy.data.objects.new('e',None);bpy.context.scene.collection.objects.link(e)
+        P=[(0,-1),(.35,-.98),(.46,-.88),(.5,-.6),(.5,.62),(.47,.64),(.44,.6),(.42,.45),(0,.42)];b=obj(lathe('wrap',P,64),tort(),(0,0,0),(0,0,0));b.parent=e
+        for i in range(70):
+            q=.42*math.sqrt((i+.5)/70);t=i*2.4;v=V((q*math.cos(t),q*math.sin(t),.5+r.uniform(0,.12)));k=len(bpy.data.objects);o=spin(v,r,.16) if i%5==0 else crumb(v,r,.12) if i%6 else obj(block('cs',(1,.25,.2),.3,.05),cheddar(),v,rr(r),.1);o.parent=e
+        e.location=(x,y,.56);e.rotation_euler=(1.2,.0,a-.15);e.scale=(.92,.92,.92)
+    for i in range(7):spin(V((-1.05+.1*i+r.uniform(-.1,.1),-.75+.12*(i%3),.28)),r,.3)
+def D_quesa():
+    plate('#fff4e0','#e2574c');cloth('#f7b3a6');r=random.Random(6)
+    def wedge(key,R,h,z):
+        if key in MESH:return MESH[key]
+        bm=bmesh.new();n=22;A=.52;T=[];B=[]
+        for i in range(n+1):
+            a=-A+2*A*i/n;T.append((R*math.cos(a),R*math.sin(a)));
+        pts=[(0,0)]+T;t=[bm.verts.new((x,y,z+h+.02*noise.noise(V((x*3,y*3,1))))) for x,y in pts];b=[bm.verts.new((x,y,z)) for x,y in pts];bm.faces.new(t);bm.faces.new(b[::-1])
+        for i in range(len(pts)):j=(i+1)%len(pts);bm.faces.new((t[i],b[i],b[j],t[j]))
+        me=done(bm,key,False);return me
+    for i,(x,y,z,a,t) in enumerate(((-.95,-.35,.2,.15,0),(-.1,.98,.2,-1.15,0),(1.2,.15,.24,2.95,0),(.3,-1.05,.3,1.75,-.1))):
+        e=bpy.data.objects.new('e',None);bpy.context.scene.collection.objects.link(e)
+        for k,h,zz,m in(('wb',.06,0,tort()),('wt',.06,.25,tort())):
+            o=obj(wedge(k,1.22,h,zz),m);q=o.modifiers.new('b','BEVEL');q.width=.025;q.segments=3;o.parent=e
+        c=obj(wedge('wc',1.16,.17,.07),cheddar());c.parent=e
+        for j in range(26):
+            u=r.uniform(.1,1.08);sd=r.choice((-1,1,0));aa=sd*.5 if sd else r.uniform(-.5,.5);u=1.14 if not sd else u;o=(bean if j%3 else dice)(V((u*math.cos(aa),u*math.sin(aa),.16+r.uniform(-.04,.05))),r,*(('bbn',.085) if j%3 else ('pep',.06)));o.parent=e
+        e.location=(x,y,z);e.rotation_euler=(t,.0,a)
+def D_tunabean():
+    bowl('#eaf6ff','#4b9be0');cloth('#a8d4f5');r=random.Random(5);mound(1.3,.3,.55,mat('lett','#9fd84a','#62b332',scale=2.5,rough=.32,coat=.3,bump=.2,bs=12,sss=.35),.08);heap(1.32,.32,.66,34,lambda p,a,i,r:spin(p,r,.44,'le' if i%3 else 'sp'),6)
+    heap(1.12,.34,.86,46,lambda p,a,i,r:bean(p+V((0,0,.05)),r,'wbn',.13),2);tm=mat('tun','#f6d3b6','#dca988',scale=6,rough=.5,bump=.6,bs=20,sss=.3)
+    heap(.85,.3,.98,24,lambda p,a,i,r:obj(block(f'tn{i%4}',(1,.62,.34),.3,.22,1.8,i%4),tm,p,flat(r,.5),.2*r.uniform(.8,1.25)),7)
+    for x,y in((-.72,.3),(-.3,.72),(.8,.1),(.35,-.72),(-.55,-.6),(.6,.62),(.05,.1)):tomato(V((x,y,1.3-.24*(x*x+y*y))),(r.uniform(-.7,.1),r.uniform(-.4,.4),r.uniform(0,6)),.2)
+def D_pnoodle():
+    bowl('#fff4e0','#8a5bdc');cloth('#c9b2f2');r=random.Random(3);pool(1.3,.5,mat('psc','#d99a4e','#c07c34',rough=.2,coat=.7,sss=.3,vary=0),.03);m=mat('nood','#efb768','#dd9440',scale=2,rough=.2,coat=.8,bump=.04,sss=.35,vary=.08)
+    for i in range(130):
+        c=bpy.data.curves.new('n','CURVE');c.dimensions='3D';c.bevel_depth=.036;c.bevel_resolution=3;c.resolution_u=6;s=c.splines.new('NURBS');q=r.uniform(0,1)**.6*.85;t=r.uniform(0,6.3);cx,cy=q*math.cos(t),q*math.sin(t);rr0=r.uniform(.25,.62);a0=r.uniform(0,6.3);n=11;s.points.add(n-1)
+        for k,pt in enumerate(s.points):
+            a=a0+k*.62;x=cx+rr0*math.cos(a)*(1-.03*k);y=cy+rr0*math.sin(a)*(1-.03*k);d=math.hypot(x,y)
+            if d>1.3:x*=1.3/d;y*=1.3/d;d=1.3
+            pt.co=(x,y,.7+.42*(1-(d/1.4)**2)*r.uniform(.8,1.12)+.05*math.sin(k*1.7+i),1)
+        s.use_endpoint_u=True;o=bpy.data.objects.new('n',c);bpy.context.scene.collection.objects.link(o);c.materials.append(m)
+    heap(1.0,.38,.86,52,lambda p,a,i,r:peas(p,r,.095),4)
+def D_tray():
+    r=random.Random(7);m=mat('trm','#9aa6b4','#8794a3',scale=2,rough=.35,sss=0,coat=.4,bump=.05,vary=0);obj(block('trb',(1.95,1.45,.05),.1,0,cuts=2),m,(0,0,.06))
+    for x,y,a,b in((0,1.45,1.97,.06),(0,-1.45,1.97,.06),(1.95,0,.06,1.47),(-1.95,0,.06,1.47)):obj(block(f'tr{x}{y}',(a,b,.16),.05,0,cuts=1),m,(x,y,.17))
+    L=[];i=0
+    while len(L)<34 and i<4000:
+        i+=1;x,y=r.uniform(-1.62,1.62),r.uniform(-1.12,1.12)
+        if all((x-a)**2+(y-b)**2>.135 for a,b in L):L.append((x,y))
+    for i,(x,y) in enumerate(L):
+        if i%3==0:broc(V((x,y,.36)),(r.uniform(-.6,.4),r.uniform(-.5,.5),r.uniform(0,6)),.33,i)
+        elif i%3==1:obj(coin('carc',1,.3,.1,.03),radial('carc',[(0,'#ffb347'),(.35,'#ff9a2a'),(.5,'#ff8412'),(1,'#d8600a')],wob=.08),V((x,y,.2)),flat(r,.4),.23)
+        else:strip(V((x,y,.2)),flat(r,.3),.33)
+    for i in range(95):bean(V((r.uniform(-1.75,1.75),r.uniform(-1.25,1.25),.2)),r,'chk',.1)
+def D_stuffed():
+    plate('#fff4e0','#5fae5a');cloth('#bfe6a8');pm=mat('pep','#ef3f2a','#d42a1c',rough=.18,coat=.8,bump=.05,sss=.3);gm=mat('stmg','#7fae3c','#4f8428',rough=.5,bump=.2)
+    for n,(x,y,a) in enumerate(((-.72,.42,.5),(.62,.62,-.35),(-.5,-.72,-.2),(.8,-.45,.6))):
+        r=random.Random(n);e=bpy.data.objects.new('e',None);bpy.context.scene.collection.objects.link(e)
+        if 'ppb' not in MESH:
+            me=lathe('ppb',[(0,-.62),(.4,-.6),(.75,-.45),(.95,-.12),(1,.12),(.95,.14),(.88,.1),(.8,-.05),(0,-.1)],60);bm=bmesh.new();bm.from_mesh(me)
+            for v in bm.verts:t=math.atan2(v.co.y,v.co.x);k=1+.07*math.cos(3*t);v.co.x*=k*1.12;v.co.y*=k*.86
+            bm.to_mesh(me);bm.free()
+        o=obj(MESH['ppb'],pm);o.parent=e;st=obj(block('pst',(.22,.07,.07),.4,.1),gm,(1.2,0,.02),(0,-.3,0));st.parent=e
+        def f(p,aa,i,r):
+            p=V((p.x*1.08,p.y*.82,p.z));o=bean(p,r,'bbn',.13) if i%9==0 else dice(p,r,'pep',.08) if i%13==0 else grain(p,r,'quin' if i%2 else 'rice',.075);o.parent=e
+        heap(.88,.22,.03,260,f,n)
+        def g(p,aa,i,r):
+            o=obj(blob(f'mc{i%3}',(1,.5,.2),.35,1.6,i%3,4),cheddar(),V((p.x*1.05,p.y*.8,p.z+.05)),flat(r,.3),.2*r.uniform(.7,1.3));o.parent=e
+        heap(.72,.2,.08,13,g,n+9);e.location=(x,y,.5);e.rotation_euler=(.04,.02,a);e.scale=(.62,.62,.62)
+def D_minestrone():
+    bowl('#fff4e0','#e2574c');cloth('#a8dcc4');pool(1.42,.74,mat('mins','#e0512a','#c23c1c',scale=4,rough=.15,coat=.85,bump=.12,bs=8,sss=.25,vary=0),.018,5);r=random.Random(8);L=[];i=0
+    while len(L)<54 and i<5000:
+        i+=1;t,q=r.uniform(0,6.3),1.26*math.sqrt(r.random());x,y=q*math.cos(t),q*math.sin(t)
+        if all((x-a)**2+(y-b)**2>.038 for a,b in L):L.append((x,y))
+    zm=radial('zuc',[(0,'#f6f3cc'),(.5,'#e6efaa'),(.85,'#cfe38a'),(.93,'#5f9a35'),(1,'#3a7a2a')],wob=.04);pa=mat('mac','#ffe6a8','#f2c874',rough=.3,coat=.4,bump=.03,sss=.4)
+    tb=lathe('tube',[(.6,-1),(1,-1),(1,1),(.6,1),(.6,-1)],24)
+    for i,(x,y) in enumerate(L):
+        p=V((x,y,.785+.05*(1-(x*x+y*y)/1.6)));k=i%5
+        if k==0:obj(coin('zuc',1,.3,.08,.02),zm,p,flat(r,.45),.19)
+        elif k==1:dice(p,r,'carrot',.105)
+        elif k==2:bean(p,r,'kbn',.125)
+        else:obj(tb,pa,p,(pi/2+r.uniform(-.3,.3),r.uniform(-.3,.3),r.uniform(0,6)),(.075,.075,.13))
+    for x,y in((-.1,.15),(.14,.05),(.02,-.12)):spin(V((x,y,.9)),r,.2,'le')
+def D_hummusplate():
+    plate('#fff4e0','#f6c945');cloth('#ffe9a3');r=random.Random(2);gl=glaze('glb2','#4b9be0');P=[(0,.0),(.42,0),(.6,.1),(.72,.34),(.74,.42),(.7,.44),(.66,.4),(.56,.2),(0,.14)];obj(lathe('dip',P,90),gl,(-.1,.22,.12));h=mat('hum','#f3dca8','#e3c07c',scale=5,rough=.5,coat=.15,bump=.3,bs=16,sss=.3,vary=0);o=mound(.65,.1,.36,h,.03,6,4,'humm');o.location=(-.1,.22,.12)
+    for i in range(3):
+        t=i*2.1;bean(V((-.1+.16*math.cos(t),.22+.16*math.sin(t),.62)),r,'chk',.1)
+    cm=mat('stick','#ff9326','#f27208',scale=3,rough=.35,coat=.35,bump=.12,sss=.35)
+    for i in range(9):obj(block('stk',(.52,.075,.075),.25,.03),cm,V((.95+.05*(i%3),.42-.13*i+.18*(i//5),.3+.1*(i%2))),(0,.03*(i%3),-.15+.05*(i%4)))
+    for i in range(8):strip(V((-1.12+.05*(i%2),-.5+.17*i-.1*(i//5),.3+.07*(i%3))),(.1*(i%3),0,.2+.08*(i%4)),.42)
+    for i in range(7):cuke(V((-.72+.24*i,-.78-.1*math.sin(i*.6)+.02*i,.32+.02*i)),(.55,-.15,.1),.29)
+    for x,y in((-.55,1.12),(-.2,1.22),(.16,1.2),(.5,1.05),(-.02,1.02)):tomato(V((x,y,.36)),(r.uniform(-.4,.1),r.uniform(-.3,.3),r.uniform(0,6)),.2)
+NEW={'eggwrap':D_eggwrap,'quesa':D_quesa,'tunabean':D_tunabean,'pnoodle':D_pnoodle,'tray':D_tray,'stuffed':D_stuffed,'minestrone':D_minestrone,'hummusplate':D_hummusplate}
+D={**NEW,'salmon':D_salmon,'yog':D_yog,'bowl_s':lambda:port(1,1,.14),'bowl_m':lambda:port(1,1,.45),'bowl_l':lambda:port(1,1,1),'bowl_xl':lambda:port(1,1,1,1),'scramble':D_scramble,'oat':D_oat,'toast':D_toast,'chicken':D_chicken,'salad':D_salad,'lentil':D_lentil,'teriyaki':D_teriyaki,'curry':D_curry,'jollof':D_jollof,'bowl':D_bowl,'apple':D_apple,'chbowl':D_chbowl,'s1':S1,'s2':S2,'s3':S3,'s4':S4}
 def shoot(name):
-    reset();s=bpy.context.scene;ic=name.startswith('bowl_');ic or table();D[name]();s.render.film_transparent=ic;fl=name in('jollof','toast','salmon') or name[0]=='s' and name[1:].isdigit()
-    cam=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',cam);s.collection.objects.link(co);s.camera=co;cam.lens=70;tgt=V((0,0,.3 if fl else .52));d=7.7 if name[0]!='s' or name in('salad','scramble') else 8.5;e=.86;co.location=tgt+V((0,-math.cos(e)*d,math.sin(e)*d));co.rotation_euler=(tgt-co.location).to_track_quat('-Z','Y').to_euler()
+    reset();s=bpy.context.scene;ic=name.startswith('bowl_');ic or table();D[name]();s.render.film_transparent=ic;fl=name in('jollof','toast','salmon','eggwrap','quesa','tray','stuffed','hummusplate') or name[0]=='s' and name[1:].isdigit()
+    cam=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',cam);s.collection.objects.link(co);s.camera=co;cam.lens=70;tgt=V((0,0,.3 if fl else .52));d=7.7 if name[0]!='s' or name in('salad','scramble','stuffed') else 8.5;e=.86;co.location=tgt+V((0,-math.cos(e)*d,math.sin(e)*d));co.rotation_euler=(tgt-co.location).to_track_quat('-Z','Y').to_euler()
     cam.dof.use_dof=True;cam.dof.focus_distance=d-.5;cam.dof.aperture_fstop=1.1
     def area(p,sz,pw,c):
         l=bpy.data.lights.new('l','AREA');l.size=sz;l.energy=pw;l.color=lin(c)[:3];o=bpy.data.objects.new('l',l);s.collection.objects.link(o);o.location=p;o.rotation_euler=(V((0,0,.4))-V(p)).to_track_quat('-Z','Y').to_euler()

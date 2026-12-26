@@ -10,6 +10,7 @@ beach:{n:'Beach day',bpm:92,ch:[[48,60,64,67],[45,60,64,69],[41,60,65,69],[43,59
 hill:{n:'Pine Trail',bpm:76,ch:[[45,57,60,64],[41,57,60,65],[48,55,60,64],[43,55,59,62]],k:[],s:[],h:[],b:[0],pl:[0,3,6,8,11,14],arp:1,pad:1,ld:.12,sc:[69,72,74,76,79],cut:2000},
 court:{n:'Court funk',bpm:96,sw:1,ch:[[40,59,62,67],[40,59,62,67],[45,60,64,67],[47,57,62,66]],k:[0,6,10],s:[4,12],h:[0,2,4,6,8,10,12,14],b:[0,3,6,10,13],pl:[7,15],ld:.16,sc:[67,69,71,74,76],wave:'square',cut:1700},
 bike:{n:'Easy ride',bpm:112,ch:[[45,57,61,64],[40,56,59,64],[42,57,61,66],[38,57,62,66]],k:[0,8],s:[4,12],h:[0,2,4,6,8,10,12,14],b:[0,2,4,6,8,10,12,14],pl:[0,6,12],ld:.2,sc:[69,71,73,76,78],cut:2000}};
+S.grill={n:'Cookout strings',bpm:104,sw:1,ch:[[43,59,62,67],[48,60,64,67],[43,59,62,67],[50,57,62,66]],k:[0,8],s:[4,12],h:[2,6,10,14],soft:1,b:[0,8],pl:[2,4,6,10,12,14],ld:.24,sc:[67,69,71,74,76],cut:2400};
 S.closet={...S.dance,n:'Shop window',bpm:100,k:[0,8],b:[0,6,8,14]};
 const play=(cx,to)=>{const G=(v,o)=>{const g=cx.createGain();g.gain.value=v;g.connect(o);return g},F=(t,f,q,o)=>{const x=cx.createBiquadFilter();x.type=t;x.frequency.value=f;x.Q.value=q;x.connect(o);return x};
  const n=cx.sampleRate*.5|0,hush=cx.createBuffer(1,n,cx.sampleRate),hd=hush.getChannelData(0);for(let i=0;i<n;i++)hd[i]=Math.random()*2-1;
