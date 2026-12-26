@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Fitness town game</title>
+<meta name="claude:search" content="A playable demo of a cozy 3D fitness town. Choose a place such as a lake path, strength barn or garden deck, set a workout timer and your character trains beside neighbours. Sessions earn coins for hats, shirts and a dog, and everyone's minutes build a shared boathouse. Low-poly island look, like a focus-timer town but for health.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#12363d;--soft:#4a6a70;--sea:#48bcc6;--coral:#d9431f;--sun:#ffd45c;--line:#cfe3e4}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:500 17px/1.4 "Baloo 2",ui-rounded,system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 372px;overflow:hidden}
+#world{position:relative;overflow:hidden;min-height:0}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#panel{background:#fff;padding:22px;overflow-y:auto;display:flex;flex-direction:column;gap:16px;min-height:0}
+#panel>*{flex:none}
+h1,h2,p{margin:0}h1{font-size:19px;font-weight:800}h2{font-size:32px;line-height:1.05;font-weight:800}h3{margin:0;font-size:18px;font-weight:800}
+.s{font-size:15px;color:var(--soft)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>.g{flex:1}
+button{font:inherit;font-weight:600;color:inherit;min-height:46px;padding:4px 16px;border-radius:14px;border:2px solid var(--line);background:#fff;cursor:pointer}button:hover{border-color:var(--ink)}button:disabled{opacity:.55;cursor:default}
+button.go{background:var(--coral);border-color:var(--coral);color:#fff;font-size:19px;font-weight:800;min-height:54px}
+[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#hud{position:absolute;inset:14px 14px auto;display:flex;gap:8px;align-items:center;pointer-events:none;z-index:3}#hud>*{pointer-events:auto;background:#fff;border-radius:14px;padding:8px 14px}#hud h1{margin-right:auto}#hud button{border:0;padding:4px 14px}
+.coin::before{content:"";display:inline-block;width:17px;height:17px;border-radius:50%;background:var(--sun);border:3px solid #e0a21b;vertical-align:-3px;margin-right:6px}
+.pin{position:absolute;left:0;top:0;border:0;min-height:44px;padding:3px 12px;border-radius:14px;line-height:1.1;font-size:16px;font-weight:800;text-align:center;white-space:nowrap;box-shadow:0 3px 0 #12363d33;will-change:transform}.pin small{display:block;font-size:13px;font-weight:500;color:var(--soft)}.pin[aria-pressed=true] small{color:#fff}
+.pop{position:absolute;left:0;top:0;background:var(--ink);color:#fff;border-radius:12px;padding:3px 11px;font-size:15px;pointer-events:none;white-space:nowrap;z-index:2}
+.bar{height:20px;border-radius:10px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:#e0a21b;border-radius:10px;transition:width .5s}
+.clock{font-size:84px;line-height:.95;font-weight:800;font-variant-numeric:tabular-nums}
+.say{background:#e3f4f4;border-radius:16px;padding:14px 16px}.dots{display:flex;gap:8px}.dots i{width:30px;height:30px;border-radius:50%;border:3px solid var(--line)}.dots .on{background:var(--coral);border-color:var(--coral)}
+.shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.shop button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px}.shop i{width:42px;height:42px;border-radius:50%;margin-bottom:4px}
+.stop{background:#fde6df;border-radius:16px;padding:16px;display:grid;gap:10px}
+.end{margin-top:auto;padding-top:6px}
+@media(max-width:760px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,47%)}#panel{padding:16px;gap:12px;border-radius:20px 20px 0 0}h2{font-size:27px}.clock{font-size:64px}#hud{inset:8px 8px auto}#hud h1{font-size:16px}.pin{font-size:14px;padding:2px 9px}.pin small{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style></head><body>
+<div id="world"><div id="hud"><h1>Invest In You</h1><span class="coin" id="coins" aria-label="Coins"></span><button id="shopb">Shop</button></div></div>
+<main id="panel" aria-live="polite"><h2>Opening the town…</h2></main>
+<script src="three.min.js"></script>
+<script>{
+const $=q=>document.querySelector(q),W=$('#world'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const CAP=60,GOAL=1500,HOMECOINS=20;
+const PLACES={
+ lake:{name:'Lake path',at:[-11,5],gate:[-3.6,4.5],pin:[-12.5,1.5,5.5],mode:'run',verb:'Walk or run',text:'An easy loop round the water. Walk it, jog it or push a wheelchair. Every minute counts the same.',tips:['Keep it easy enough to talk.','Shoulders loose, look at the far bank.','Slow down for the last few minutes.']},
+ barn:{name:'Strength barn',at:[9.5,-6.5],gate:[6,-3],pin:[13,5.6,-8],mode:'lift',verb:'Lift',text:'Weights, bands or just your own body. Pick loads you could lift two more times.',tips:['Breathe out as you push.','Rest a full minute between sets.','Stop a set while your form is still good.']},
+ deck:{name:'Garden deck',at:[12,8.5],gate:[7,5],pin:[12,4,8.5],mode:'yoga',verb:'Stretch or do yoga',text:'Slow moves under the trees. Good after a hard day, or a hard meeting.',tips:['Never stretch into sharp pain.','Long breath in, longer breath out.','Let your shoulders drop.']},
+ square:{name:'The square',at:[0,1.5],gate:[0,4],pin:[1.5,4.6,0],mode:'dance',verb:'Dance or do bodyweight moves',text:'Music on, no equipment. Dance, squats, skipping, anything that gets you warm.',tips:['Land softly.','Small steps still count.','Grab some water.']},
+ kitchen:{name:'Kitchen',at:[-1,-9.5],gate:[-1,-8],pin:[-2,7.4,-15],mode:'idle'},
+ home:{name:'Your cottage',at:[-13,-7.2],gate:[-10,-5.5],pin:[-14,6.4,-11],mode:'rest'}};
+const ITEMS=[['band','Headband',20,'#ff6b4a','hat'],['cap','Blue cap',35,'#2f6fd0','hat'],['straw','Straw hat',50,'#e9c46a','hat'],['tee','Sunny shirt',30,'#ffc531','shirt'],['navy','Night shirt',30,'#27406b','shirt'],['dog','A dog called Biscuit',90,'#b9783f','pet']];
+let me={coins:85,today:0,week:[1,1,0],built:1445,own:[],hat:null,shirt:null,pet:null,habits:[],rested:false};
+let view='town',place='lake',mins=20,ses=null,fast=true,last=0;
+const shop=id=>ITEMS.find(i=>i[0]===id);
+
+/* ---------- the world ---------- */
+const T=window.THREE;let R,scene,cam,ok=false,az=.62,look,dist,you,dog,npcs=[],pins={},pops=[],bits=[],boat=[],water;
+const mats={},mat=c=>mats[c]??=new T.MeshLambertMaterial({color:c,flatShading:true});
+const add=(g,geo,c,x=0,y=0,z=0,sh=true)=>{const m=new T.Mesh(geo,mat(c));m.position.set(x,y,z);m.castShadow=sh;m.receiveShadow=true;g.add(m);return m};
+const box=(g,w,h,d,c,x,y,z)=>add(g,new T.BoxGeometry(w,h,d),c,x,y,z),cyl=(g,a,b,h,c,x,y,z,n=10)=>add(g,new T.CylinderGeometry(a,b,h,n),c,x,y,z),ball=(g,r,c,x,y,z,d=1)=>add(g,new T.IcosahedronGeometry(r,d),c,x,y,z);
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+function roof(g,w,d,h,c,x,y,z){const s=new T.Shape();s.moveTo(-w/2,0);s.lineTo(0,h);s.lineTo(w/2,0);const e=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false});add(g,e,c,x,y,z-d/2)}
+function house(x,z,w,d,h,wall,top,ry=0){const g=new T.Group();box(g,w,h,d,wall,0,h/2,0);roof(g,w+1,d+1,h*.75,top,0,h,0);box(g,1.1,1.9,.15,'#6b4a34',0,.95,d/2+.05);for(const s of[-1,1])box(g,.95,.95,.15,'#ffe9a8',s*w*.32,h*.58,d/2+.05);g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);return g}
+function tree(x,z,k){const g=new T.Group();cyl(g,.16,.24,1.2,'#8a5a3b',0,.6,0,6);if(k<.5){add(g,new T.ConeGeometry(1.15,2,7),'#2f9b62',0,1.9,0);add(g,new T.ConeGeometry(.85,1.6,7),'#3bb072',0,2.9,0)}else{ball(g,1.15,k<.8?'#5cc06a':'#f39bb0',0,2.1,0);ball(g,.75,k<.8?'#74d07c':'#f9bccb',.6,2.7,.2)}const s=.85+rnd()*.5;g.scale.setScalar(s);g.position.set(x,0,z);g.rotation.y=rnd()*6;scene.add(g)}
+function person(o){const g=new T.Group(),i=new T.Group();g.add(i);const p={g,i,o};const limb=(x,y,w,h,c)=>{const v=new T.Group();v.position.set(x,y,0);box(v,w,h,w,c,0,-h/2,0);i.add(v);return v};
+ p.l=limb(-.18,.75,.25,.75,o.legs||'#33525a');p.r=limb(.18,.75,.25,.75,o.legs||'#33525a');p.body=cyl(i,.29,.38,.85,o.shirt,0,1.15,0,8);p.al=limb(-.42,1.5,.18,.68,o.skin);p.ar=limb(.42,1.5,.18,.68,o.skin);ball(i,.36,o.skin,0,1.95,0,2);const h=ball(i,.39,o.hair,0,2.05,-.07,1);h.scale.set(1,.85,1);
+ p.hat=new T.Group();p.hat.position.y=2.05;i.add(p.hat);p.bar=new T.Group();const b=cyl(p.bar,.05,.05,2.3,'#7b8b90',0,0,0,6);b.rotation.z=Math.PI/2;for(const s of[-1,1]){const w=cyl(p.bar,.36,.36,.16,'#12363d',s*1.05,0,0,12);w.rotation.z=Math.PI/2}p.bar.visible=false;i.add(p.bar);g.scale.setScalar(1.4);scene.add(g);return p}
+function pose(p,mode,t){const S=Math.sin;for(const q of[p.l,p.r,p.al,p.ar])q.rotation.set(0,0,0);p.i.position.y=0;p.i.rotation.set(0,0,0);p.bar.visible=mode==='lift';
+ if(mode==='walk'||mode==='run'){const a=mode==='run'?.95:.6,s=S(t*(mode==='run'?9:8));p.l.rotation.x=s*a;p.r.rotation.x=-s*a;p.al.rotation.x=-s*a;p.ar.rotation.x=s*a;p.i.position.y=Math.abs(S(t*9))*.12;p.i.rotation.x=mode==='run'?.1:0}
+ else if(mode==='lift'){const k=(S(t*2)+1)/2,a=-Math.PI*(.62+.38*k);p.al.rotation.x=p.ar.rotation.x=a;p.bar.position.set(0,1.62+.56*k,.42*(1-k));p.l.rotation.z=-.16;p.r.rotation.z=.16}
+ else if(mode==='yoga'){const c=t*.35%2,k=(S(t*1.2)+1)/2;if(c<1){p.al.rotation.z=-2.75;p.ar.rotation.z=2.75;p.r.rotation.z=.95;p.i.rotation.z=S(t)*.03}else{p.al.rotation.z=-1.55;p.ar.rotation.z=1.55;p.l.rotation.z=-.5;p.r.rotation.z=.5;p.i.position.y=-.1-.05*k}}
+ else if(mode==='dance'){const s=S(t*5);p.al.rotation.z=-1.4-s*1.1;p.ar.rotation.z=1.4-s*1.1;p.l.rotation.x=s*.35;p.r.rotation.x=-s*.35;p.i.position.y=Math.abs(s)*.2;p.i.rotation.y=S(t*1.3)*.5}
+ else if(mode==='rest'){p.l.rotation.x=p.r.rotation.x=-1.5;p.al.rotation.x=p.ar.rotation.x=-.5;p.i.position.y=-.35}
+ else{p.al.rotation.z=-.08;p.ar.rotation.z=.08;p.i.position.y=S(t*2)*.02}
+ if(p.wave>t){p.ar.rotation.set(0,0,2.5+S(t*12)*.35)}}
+const PEOPLE=[['Theo','lake','#ff8a5c','#8d5a3b','#2a1c16'],['Priya','lake','#7a5bd0','#a66b42','#1d1512'],['Sam','lake','#ffffff','#f0c39c','#b5652a'],['Imani','lake','#ffc531','#5e3a26','#120d0b'],['Kai','barn','#2f6fd0','#d79d70','#1d1512'],['Rosa','barn','#e0456b','#b97a50','#3a2118'],['Otto','barn','#4c9f70','#f4cfae','#d8b06a'],['Mei','deck','#f39bb0','#f0c7a0','#1a1413'],['Jules','deck','#58b5e0','#7a4b30','#2a1c16'],['Nora','square','#ff6b4a','#f3cbaa','#8a3f1f'],['Ben','square','#33525a','#96603d','#120d0b'],['Lina','kitchen','#ffffff','#c98d60','#3a2118']];
+const SLOT={barn:[[6.6,-6.2],[12.6,-6.2],[8.2,-3.6],[10.6,-6.4]],deck:[[10.2,7.2],[14,7.4],[12.1,10]],square:[[-3,2],[3,2.4],[.2,4.4]],kitchen:[[1.6,-9.6],[-1.2,-9.4]],home:[[-13,-7],[-13,-7]]};
+const spot=(pl,n)=>SLOT[pl][n%SLOT[pl].length];
+function build(){
+ R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;W.prepend(R.domElement);R.domElement.setAttribute('role','img');R.domElement.setAttribute('aria-label','A small island town with neighbours exercising. Drag to turn it.');
+ scene=new T.Scene();scene.background=new T.Color('#48bcc6');cam=new T.PerspectiveCamera(30,1,1,300);look=new T.Vector3(0,0,0);
+ scene.add(new T.HemisphereLight('#e9fbff','#7fae74',1.75));const sun=new T.DirectionalLight('#fff0cf',2.3);sun.position.set(-24,38,16);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,far:100});sun.shadow.bias=-.0006;sun.shadow.normalBias=.04;scene.add(sun);
+ const disc=(r,h,c,x,y,z,n=44)=>cyl(scene,r,r,h,c,x,y,z,n);
+ for(const[r,c,y]of[[34,'#58c8cf',-2.35],[30,'#74d6d6',-2.3]]){const m=disc(r,.1,c,0,y,0);m.castShadow=false}
+ cyl(scene,26.6,25,1.6,'#f1d7a1',0,-1.5,0,40);cyl(scene,25.4,25.9,1.2,'#8fd07a',0,-.6,0,40);
+ const path=(a,b,w=1.7)=>{const dx=b[0]-a[0],dz=b[1]-a[1],m=box(scene,w,.08,Math.hypot(dx,dz)+w,'#f3dfb4',(a[0]+b[0])/2,.03,(a[1]+b[1])/2);m.castShadow=false;m.rotation.y=Math.atan2(dx,dz)};
+ for(const k of['lake','barn','deck','kitchen','home'])path([0,2],PLACES[k].gate);path(PLACES.barn.gate,[9.5,-6]);path(PLACES.deck.gate,[12,8]);path(PLACES.home.gate,[-13.6,-8.4]);
+ disc(5.4,.1,'#f3dfb4',0,.05,1).castShadow=false;
+ const ring=add(scene,new T.RingGeometry(6.9,8.6,48),'#f3dfb4',-11,.07,5,false);ring.rotation.x=-Math.PI/2;disc(6.9,.14,'#e8c98c',-11,.02,5).castShadow=false;water=disc(6.4,.14,'#2fa9bd',-11,.09,5);water.castShadow=false;
+ for(const[x,z]of[[-13,3.4],[-9.4,7.6],[-8.6,3]]){const l=disc(.55,.06,'#5cc06a',x,.2,z,9);l.castShadow=false}
+ cyl(scene,1.7,1.9,.6,'#cfd9da',0,.35,0,14);cyl(scene,1.4,1.4,.1,'#58c8cf',0,.67,0,14);cyl(scene,.22,.3,1.6,'#e6eded',0,1.1,0,8);cyl(scene,.7,.3,.25,'#cfd9da',0,1.95,0,10);ball(scene,.28,'#bdf0f2',0,2.25,0);
+ house(10,-12,8,5,3.6,'#d8553c','#7c3327');box(scene,9,.16,5.4,'#7b8b90',9.6,.1,-5.6);for(const x of[6.4,12.8]){box(scene,.9,.5,2.2,'#12363d',x,.45,-8.4)}
+ box(scene,7.6,.35,6.4,'#c98d5a',12.1,.18,8.6);for(let i=-3;i<4;i++)box(scene,.06,.02,6.4,'#a86f42',12.1+i*1.05,.37,8.6);for(const[s,c]of[[0,'#7a5bd0'],[1,'#ff8a5c'],[2,'#2f9b8a']]){const q=spot('deck',s);box(scene,1.1,.05,2.3,c,q[0],.39,q[1])}
+ house(-1,-14,6,4.4,3,'#fff1d6','#e0a21b');for(const x of[-3.6,2.6]){cyl(scene,.9,.9,.12,'#fff',x,.95,-10.2,10);cyl(scene,.1,.1,.9,'#7b8b90',x,.5,-10.2,6);add(scene,new T.ConeGeometry(1.5,.7,8),'#ff6b4a',x,2.9,-10.2);cyl(scene,.05,.05,1.9,'#fff',x,1.9,-10.2,6)}
+ house(-14,-11,4.6,4,2.8,'#ffffff','#3f7fbf');box(scene,2.2,.3,.7,'#c98d5a',-13,.55,-7.2);for(let i=0;i<7;i++)box(scene,.14,.75,.14,'#fff',-17.4+i*1.1,.37,-6);
+ house(17.5,-2.5,3.4,3.2,2.4,'#ffe2c4','#7a5bd0',-1);house(5.5,16.5,3.4,3.2,2.4,'#d9f0e4','#ff8a5c',2.7);house(-6,-18.6,3.2,3,2.3,'#ffd9d9','#4c9f70',.3);
+ const clear=[[-11,5,9.6],[0,1,6.6],[10,-9,6.8],[12,8.6,5.4],[-1,-13,5.6],[-13.4,-9.4,5],[17.5,-2.5,3],[5.5,16.5,3.2],[-6,-18.6,2.8],[-3.4,16.4,4],[4,-2,2.4],[5,4,2],[-6,-2,3],[0,-5,3]];
+ for(let i=0,n=0;i<900&&n<58;i++){const a=rnd()*6.283,r=Math.sqrt(rnd())*24,x=Math.cos(a)*r,z=Math.sin(a)*r;if(clear.some(c=>Math.hypot(x-c[0],z-c[1])<c[2]))continue;clear.push([x,z,1.7]);tree(x,z,rnd());n++}
+ for(let i=0;i<60;i++){const a=rnd()*6.283,r=6+rnd()*18,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x+11,z-5)<9||Math.abs(z)<1)continue;ball(scene,.13,['#fff','#ffd45c','#f39bb0'][i%3],x,.14,z,0)}
+ /* the shared project: a boathouse in stages */
+ const g=new T.Group();g.position.set(-3.6,0,16.4);g.rotation.y=-.35;scene.add(g);const st=n=>{const q=new T.Group();g.add(q);boat[n]=q;return q};
+ let q=st(0);box(q,5.4,.4,4.4,'#c98d5a',0,.2,0);q=st(1);for(const x of[-2.2,2.2])for(const z of[-1.7,1.7])box(q,.28,3,.28,'#a86f42',x,1.8,z);box(q,4.9,.22,.22,'#a86f42',0,3.2,1.7);box(q,4.9,.22,.22,'#a86f42',0,3.2,-1.7);q=st(2);box(q,4.5,2.9,3.4,'#3f9fb0',0,1.8,0);box(q,1.7,2.1,.1,'#12363d',0,1.4,1.75);q=st(3);roof(q,5.6,4.6,2,'#ff6b4a',0,3.2,0);box(q,.12,1.6,.12,'#fff',0,5.8,1.8);box(q,1,.6,.06,'#ffd45c',.5,6.2,1.8);
+ PEOPLE.forEach((a,i)=>{const p=person({shirt:a[2],skin:a[3],hair:a[4]}),same=PEOPLE.slice(0,i).filter(b=>b[1]===a[1]).length;p.name=a[0];p.place=a[1];p.k=i*1.7;p.speed=.13+.025*(i%3);if(a[1]!=='lake'){const s=spot(a[1],same);p.g.position.set(s[0],a[1]==='deck'?.4:a[1]==='barn'?.18:.08,s[1]);p.g.rotation.y=az}npcs.push(p)});
+ const c=person({shirt:'#12363d',skin:'#c98d60',hair:'#e9e4da'});c.name='Coach';c.k=0;c.place='square';c.coach=true;c.g.position.set(-1.6,.08,5.2);c.g.rotation.y=az;npcs.push(c);
+ you=person({shirt:'#ff6b4a',skin:'#e2ab80',hair:'#4a2c1c',legs:'#27406b'});you.g.position.set(1.8,.08,5.4);you.g.rotation.y=az;you.name='You';you.at='square';you.path=[];
+ dog=new T.Group();box(dog,.42,.42,.9,'#b9783f',0,.5,0);box(dog,.4,.4,.42,'#c98a52',0,.82,.55);box(dog,.1,.4,.1,'#b9783f',0,.85,-.5);for(const x of[-.14,.14])for(const z of[-.3,.3])box(dog,.12,.34,.12,'#8a5628',x,.17,z);dog.scale.setScalar(1.25);dog.position.set(3,.05,5.6);scene.add(dog);
+ for(const k in PLACES){const b=document.createElement('button');b.className='pin';b.dataset.place=k;W.append(b);pins[k]=b}
+ let drag=null;const D=R.domElement;D.onpointerdown=e=>{drag=e.clientX;D.setPointerCapture(e.pointerId)};D.onpointermove=e=>{if(drag!==null){az-=(e.clientX-drag)*.006;drag=e.clientX}};D.onpointerup=D.onpointercancel=()=>drag=null;
+ const size=()=>{const w=W.clientWidth,h=W.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};const ro=new ResizeObserver(size);ro.observe(W);size();ok=true;dress();R.setAnimationLoop(frame)}
+function dress(){if(!ok)return;you.hat.clear();you.body.material=mat(me.shirt?shop(me.shirt)[3]:'#ff6b4a');if(me.hat==='band')cyl(you.hat,.4,.4,.13,'#ffd45c',0,.02,0,12);if(me.hat==='cap'){cyl(you.hat,.3,.41,.3,'#2f6fd0',0,.24,0,10);box(you.hat,.5,.06,.42,'#2f6fd0',0,.12,.45)}if(me.hat==='straw'){cyl(you.hat,.75,.78,.07,'#e9c46a',0,.16,0,14);cyl(you.hat,.32,.4,.32,'#e9c46a',0,.33,0,12);cyl(you.hat,.41,.41,.09,'#d9431f',0,.23,0,12)}dog.visible=!!me.pet;
+ const f=me.built/GOAL;boat.forEach((b,i)=>b.visible=f>=[0,.3,.7,1][i])}
+const V=()=>new T.Vector3();const tmp=T&&V();
+function pin(el,x,y,z){tmp.set(x,y,z).project(cam);const w=W.clientWidth,h=W.clientHeight,ew=el.offsetWidth/2,X=Math.max(ew+4,Math.min(w-ew-4,(tmp.x+1)/2*w)),Y=Math.max(66,Math.min(h-26,(1-tmp.y)/2*h));el.style.transform=`translate(${X}px,${Y}px) translate(-50%,-50%)`}
+function pop(p,text,sec=2.4){const e=document.createElement('div');e.className='pop';e.textContent=text;W.append(e);pops.push({e,p,end:last+sec})}
+function party(x,z){if(calm||!ok)return;for(let i=0;i<46;i++){const m=box(scene,.2,.2,.05,['#ff6b4a','#ffd45c','#fff','#7a5bd0'][i%4],x,2,z);m.v=[(Math.random()-.5)*7,6+Math.random()*6,(Math.random()-.5)*7];m.end=last+2.4;bits.push(m)}}
+const lakeAt=a=>[-11+Math.cos(a)*7.75,5+Math.sin(a)*7.75],face=(g,dx,dz)=>g.rotation.y=Math.atan2(dx,dz);
+function travel(to){if(!ok)return;const from=you.at;you.path=[];if(from===to)return;if(from!=='square')you.path.push(PLACES[from].gate);if(!(from==='home'&&to==='lake'))you.path.push([0,4.2]);if(to!=='square')you.path.push(PLACES[to].gate);you.path.push(to==='lake'?lakeAt(0):to==='square'?[1.8,5.4]:to==='barn'?[10.4,-4.2]:to==='deck'?[12.1,10]:spot(to,1));you.at=to;you.a=0}
+function frame(ms){const t=ms/1000,dt=Math.min(.05,t-last||0);last=t;
+ for(const p of npcs){if(p.place==='lake'){p.a=(p.a??p.k)+dt*p.speed*(p.name==='Sam'?.55:1.2);const q=lakeAt(p.a);p.g.position.set(q[0],.1,q[1]);face(p.g,-Math.sin(p.a),Math.cos(p.a));pose(p,p.name==='Sam'?'walk':'run',t+p.k)}else pose(p,p.coach?'idle':PLACES[p.place].mode,t+p.k*(p.place==='lake'?1:.6))}
+ if(you.path.length){const[x,z]=you.path[0],g=you.g.position,dx=x-g.x,dz=z-g.z,d=Math.hypot(dx,dz),s=dt*(calm?60:9);if(d<=s){g.x=x;g.z=z;you.path.shift();if(!you.path.length&&you.at!=='lake')you.g.rotation.y=az}else{g.x+=dx/d*s;g.z+=dz/d*s;face(you.g,dx,dz)}g.y=.1;pose(you,'run',t)}
+ else{const on=ses&&!ses.stop,m=on?PLACES[you.at].mode:you.at==='home'&&me.rested?'rest':'idle';if(you.at==='lake'&&on){you.a+=dt*.17;const q=lakeAt(you.a);you.g.position.set(q[0],.1,q[1]);face(you.g,-Math.sin(you.a),Math.cos(you.a))}else you.g.position.y=you.at==='deck'?.4:you.at==='barn'?.18:you.at==='home'?.2:.08;pose(you,m,t)}
+ if(dog.visible){const a=you.g.rotation.y,x=you.g.position.x-Math.sin(a+.5)*1.5,z=you.g.position.z-Math.cos(a+.5)*1.5,dx=x-dog.position.x,dz=z-dog.position.z,d=Math.hypot(dx,dz);if(d>.15){const k=1-Math.exp(-dt*6);dog.position.x+=dx*k;dog.position.z+=dz*k;face(dog,dx,dz)}dog.position.y=.08+(d>.3?Math.abs(Math.sin(t*12))*.18:0)}
+ const near=ses||you.path.length,asp=cam.aspect,th=Math.tan(.2618),full=Math.max(27.5/(th*asp),24/th),goal=near?Math.min(full,30/Math.min(1,asp)):full,k=calm?1:1-Math.exp(-dt*2.6);dist=dist?dist+(goal-dist)*k:goal;tmp.set(near?you.g.position.x:0,near?1:0,near?you.g.position.z:0);look.lerp(tmp,k);
+ cam.position.set(look.x+Math.sin(az)*dist*.74,look.y+dist*.67,look.z+Math.cos(az)*dist*.74);cam.lookAt(look);
+ for(const b of[...bits]){b.v[1]-=dt*14;b.position.x+=b.v[0]*dt;b.position.y=Math.max(.1,b.position.y+b.v[1]*dt);b.position.z+=b.v[2]*dt;b.rotation.x+=dt*8;if(t>b.end){scene.remove(b);b.geometry.dispose();bits.splice(bits.indexOf(b),1)}}
+ R.render(scene,cam);
+ for(const k in pins){pins[k].hidden=!!near;if(!near)pin(pins[k],...PLACES[k].pin)}
+ for(const q of[...pops]){if(t>q.end){q.e.remove();pops.splice(pops.indexOf(q),1)}else pin(q.e,q.p.g.position.x,3.6,q.p.g.position.z)}}
+
+/* ---------- the panel ---------- */
+const here=k=>PEOPLE.filter(p=>p[1]===k).length+(k===(ses?.place)?1:0),names=k=>PEOPLE.filter(p=>p[1]===k).map(p=>p[0]);
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1),left=()=>Math.max(0,CAP-me.today);
+const proj=()=>{const p=Math.min(100,me.built/GOAL*100);return me.built>=GOAL?`<section><h3>The boathouse is open</h3><p class="s">The whole town built it. Next up: a lighthouse.</p></section>`:`<section style="display:grid;gap:7px"><div class="row"><h3 class="g">Building: the boathouse</h3><b>${Math.floor(p)}%</b></div><div class="bar" role="img" aria-label="${Math.floor(p)} percent built"><i style="width:${p}%"></i></div><p class="s">${GOAL-me.built} minutes to go. Everyone's sessions add up.</p></section>`};
+const week=()=>{const n=me.week.filter(Boolean).length;return`<section class="row"><div class="g"><h3>Your week</h3><p class="s">${n>=3?'Plan done. Rest counts too.':`${n} of 3 sessions done`}</p></div><div class="dots" aria-hidden="true">${me.week.map(x=>`<i class="${x?'on':''}"></i>`).join('')}</div></section>`};
+const foot='<p class="s end">Demo: the neighbours are made up. Your weight is never asked for or scored.</p>';
+const back='<button data-go="town">Back to town</button>';
+const PANEL={
+town:()=>`<h2>Where to today?</h2><div class="say"><b>Coach</b> <span class="s">(AI)</span><br>Morning! The lake path is friendly today. ${names('lake')[0]} and ${here('lake')-1} others are already going round. Fancy an easy 20 minutes?</div><button class="go" data-place="lake">Go to the lake path</button>${week()}${proj()}<p class="s">Or tap any sign in the town. Drag to look around.</p>${foot}`,
+place(){const p=PLACES[place];if(place==='kitchen')return`<h2>Kitchen</h2><p>Small habits, once a day each. No calorie counting here.</p>${[['water','Drank a glass of water'],['veg','Ate something green'],['meal','Sat down for a proper meal']].map(h=>`<button data-habit="${h[0]}" ${me.habits.includes(h[0])?'disabled':''}>${h[1]}${me.habits.includes(h[0])?', done':', +5 coins'}</button>`).join('')}${back}${foot}`;
+ if(place==='home')return`<h2>Your cottage</h2><p>Rest is training. Take a rest day and you earn the same as a 20-minute session.</p><button class="go" id="rest" ${me.rested?'disabled':''}>${me.rested?'Resting today':`Take a rest day, +${HOMECOINS} coins`}</button>${back}${foot}`;
+ return`<h2>${p.name}</h2><p>${p.text}</p><p><b>${here(place)} here now:</b> ${list(names(place))}</p><div class="row" role="group" aria-label="Session length">${[10,20,30,45].map(m=>`<button data-min="${m}" aria-pressed="${m===mins}">${m} min</button>`).join('')}</div><button class="go" id="start">${p.verb.startsWith('Dance')?'Start moving':p.verb.startsWith('Stretch')?'Start stretching':p.verb.startsWith('Lift')?'Start lifting':'Start walking or running'}</button><p class="s">${left()?`Earns ${Math.min(left(),mins)} coins.`:'You have all of today\'s coins. Moving still helps the town.'} Coins stop at ${CAP} minutes a day, so overdoing it never pays.</p>${back}`},
+session(){const p=PLACES[ses.place];if(ses.stop)return`<div class="stop"><h2>Stop and rest</h2><p><b>Chest pain, trouble breathing, or feeling faint? Call 911 or your local emergency number now.</b></p><p>If it's a sharp pain or a twinge, stop for today. Your minutes so far still count. In the real app, a person is told so they can check on you.</p></div><button class="go" id="endearly">Finish here</button><button id="resume">I'm fine, keep going</button>`;
+ return`<p class="s">${p.name}, with ${list(names(ses.place))}</p><div class="clock" id="clock" role="timer">${clock()}</div><div class="bar"><i id="sbar"></i></div><div class="say" id="tip">${p.tips[0]}</div><div class="row"><button class="g" id="wave">Wave</button><button class="g" id="pause">${ses.paused?'Carry on':'Pause'}</button></div><button id="stop">I don't feel right</button><button id="endearly">Finish early</button><label class="row s"><input type="checkbox" id="fast" ${fast?'checked':''} style="width:22px;height:22px"><span class="g">Demo speed: a minute passes every second</span></label>`},
+done(){const d=ses0;return`<h2>${d.full?'Nice work.':'Good call. It still counts.'}</h2><div class="row" style="gap:28px"><div><div class="clock" style="font-size:58px">${d.m}</div>minutes</div><div><div class="clock" style="font-size:58px">+${d.c}</div>coins</div></div><p>${d.m?`You added ${d.m} minutes to the boathouse. ${names(d.place)[0]} says well done.`:'Rest up. The town will be here.'}</p>${proj()}${week()}<button class="go" data-go="town">Back to town</button><button data-go="shop">Spend coins</button>`},
+shop:()=>`<h2>Shop</h2><p>You have <b>${me.coins} coins</b>. Coins only come from moving, resting and small habits. They're never for sale.</p><div class="shop">${ITEMS.map(i=>{const own=me.own.includes(i[0]),on=me[i[4]]===i[0];return`<button data-buy="${i[0]}" aria-pressed="${on}" ${!own&&me.coins<i[2]?'disabled':''}><i style="background:${i[3]}"></i>${i[1]}<span>${on?(i[4]==='pet'?'With you':'Wearing'):own?'Use':`${i[2]} coins`}</span></button>`}).join('')}</div>${back}`};
+let ses0=null;const clock=()=>{const s=Math.ceil(ses.left);return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+function draw(){$('#panel').innerHTML=PANEL[view]();$('#coins').textContent=me.coins;$('#shopb').disabled=!!ses;for(const k in pins){pins[k].innerHTML=`${PLACES[k].name}<small>${k==='home'?'Rest':here(k)+' here'}</small>`;pins[k].setAttribute('aria-pressed',view==='place'&&place===k)}tick(0)}
+const show=(v)=>{view=v;draw();$('#panel').scrollTop=0};
+function finish(full){const m=Math.floor(ses.done/60+.001),c=Math.min(left(),m),was=me.built;me.today+=c;me.coins+=c;me.built=Math.min(GOAL,me.built+m);if(m>=10){const i=me.week.indexOf(0);if(i>=0)me.week[i]=1}ses0={m,c,full,place:ses.place};ses=null;dress();if(ok&&m){party(you.g.position.x,you.g.position.z);if(was<GOAL&&me.built>=GOAL)party(-3.6,16.4)}show('done')}
+function tick(dt){if(!ses||ses.paused||ses.stop||view!=='session')return;const d=Math.min(ses.left,dt*(fast?60:1));ses.left-=d;ses.done+=d;const c=$('#clock');if(c)c.textContent=clock();const b=$('#sbar');if(b)b.style.width=ses.done/ses.total*100+'%';const tip=$('#tip'),T3=PLACES[ses.place].tips;if(tip){const x=T3[Math.min(T3.length-1,Math.floor(ses.done/ses.total*T3.length))];if(tip.textContent!==x)tip.textContent=x}if(ses.left<=0)finish(true)}
+let prev=performance.now();setInterval(()=>{const n=performance.now();tick((n-prev)/1000);prev=n},200);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+ if(d.place){if(ses)return;place=d.place;show('place')}else if(d.go)show(d.go);else if(b.id==='shopb')show('shop');
+ else if(d.min){mins=+d.min;draw();$(`[data-min="${d.min}"]`).focus()}
+ else if(b.id==='start'){ses={place,total:mins*60,left:mins*60,done:0};travel(place);show('session')}
+ else if(b.id==='pause'){ses.paused=!ses.paused;draw();$('#pause').focus()}
+ else if(b.id==='wave'){if(!ok)return;you.wave=last+2;const a=npcs.filter(p=>p.place===ses.place&&!p.coach);pop(you,'Hey!',1.6);a.forEach((p,i)=>setTimeout(()=>{p.wave=last+p.k+2.2;pop(p,[`Hi from ${p.name}!`,'Looking good!','Keep it up!','Hey neighbour!'][i%4])},500+i*450))}
+ else if(b.id==='stop'){ses.stop=true;draw()}else if(b.id==='resume'){ses.stop=false;draw()}else if(b.id==='endearly')finish(false);
+ else if(b.id==='rest'){me.rested=true;me.coins+=HOMECOINS;travel('home');draw()}
+ else if(d.habit){me.habits.push(d.habit);me.coins+=5;draw()}
+ else if(d.buy){const i=shop(d.buy);if(!me.own.includes(i[0])){me.coins-=i[2];me.own.push(i[0]);me[i[4]]=i[0]}else me[i[4]]=me[i[4]]===i[0]?null:i[0];dress();draw();$(`[data-buy="${i[0]}"]`).focus()}});
+document.addEventListener('change',e=>{if(e.target.id==='fast')fast=e.target.checked});
+try{build()}catch(e){console.error(e);const p=document.createElement('p');p.textContent='The 3D town needs WebGL, which is off in this browser. The rest still works.';p.style.cssText='padding:90px 20px';W.append(p);for(const k in PLACES){const b=document.createElement('button');b.dataset.place=k;b.style.margin='4px';W.append(b);pins[k]=b}}
+draw();
+}</script></body></html>

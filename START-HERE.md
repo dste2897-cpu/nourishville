@@ -1,0 +1,73 @@
+# NourishVille: start here
+
+**Open the app:** https://claude.ai/artifact/LuwtDSMukwcU75GwSVF4xH
+It is private to the owner until they share it from the page's Share menu.
+
+## What it is
+A meal and workout log that plays like a small town game. Log a meal, water, a workout or a rest day, and your 3D village grows from one small hut. The running track around it is the day's movement ring. The village and track are in `app/village.js`. It works in a phone or Mac browser.
+
+## A normal day
+1. Press the big green button to log a meal. Search for foods, tap a "usual" meal, or let AI estimate a photo.
+2. Tap **Water +** when you drink a cup.
+3. Press **Move** to log a workout, or start one with a timer.
+4. Open **Town** when a number shows on it. Something is ready to upgrade.
+
+Made a mistake? Tap **Undo**, or tap the meal to change or delete it. Missed a day? Open **Progress**, then **Calendar**, and tap the day.
+
+## Training in the gym
+Tap **Gym**, **Yoga**, **Dance** or **Lake** in the town, pick a room and tap a free spot. In the gym, choose the day (such as push day), pick equipment, then tick off each set. The sets are saved to the log and filled in for next time. The other people in the rooms, and how full the rooms are, are made up by the computer for now.
+
+## Good to know
+- **Numbers are estimates.** Foods without numbers are left out of totals, and the app says so. Photo estimates can be well off.
+- **It isn't medical advice.** Never use it for insulin doses or to decide a food is safe for an allergy. The "May contain" warnings can miss things.
+- **Rewards never depend on calories.** Workout coins stop at 60 minutes a day, and a rest day earns coins too.
+- **Where the log is kept:** in the person's own private space on their Claude account, with a copy on the device. Profile > Settings shows which one is in use.
+- **Backups:** Profile > Settings > Download a backup. Do this now and then. A backup also brings back settings and foods to avoid. On a new device, tap **I have a backup file** on the welcome screen.
+- **AI features** (photo estimates and the Coach) use the person's own Claude allowance, and Claude asks permission first.
+
+## Where the code lives
+Everything is in the folder `invest-in-you`. This workspace is temporary, so the folder needs a permanent home.
+
+| Folder | What's inside |
+|---|---|
+| `app/` | The app. `core.js` rules, `data.js` foods and recipes, `store.js` saving, `own.js` coach and workouts, `gym.js` rooms, equipment and set tracker, `food.js` and `food.css` screens, `art/` pictures |
+| `app/preview/` | The finished page that is at the link. Made by `python3 make_preview.py` |
+| `app/tests/` | Automatic checks: `node --test tests/core.test.js` and `node tests/play.js` |
+| `agents/` | The separate member version: AI agents, sign-in, payments and alerts. Not online yet |
+| `concept/` | The original concept pictures |
+| `RENDER.md` | How to put the member version online |
+
+## Two versions
+- **The personal app** is the one at the link.
+- **The member version** adds sign-in, payments and the AI team for running a business. It doesn't have the food screens yet, and needs the steps in `RENDER.md` first.
+
+
+## Your house, sleep and the alarm
+- Tap **House** in the town to go in. The kitchen is for meals, recipes, pantry and planner. The bedroom has the alarm, sleep and Good night.
+- The first time you open the app in the morning (4am to noon, after at least 3 hours away), your character wakes up and asks how you slept. The score uses only the hours and the answer given; nothing measures sleep.
+- The alarm rings only while the app is open on screen. A closed web page cannot ring a phone. "Add to my calendar" gives a phone alert at the same time.
+- Code: `app/house.js`. Rooms and spots: `app/gym.js`.
+
+## Rooms and daylight
+- Rooms fill in order. Whoever walks in is placed in the first one with space; there is nothing to choose (`free` in `app/gym.js`).
+- Daylight in the town, at the lake and through every window follows the clock and time zone of the device (`SUNS` in `app/index.html`). Sunrise and sunset times are fixed, not seasonal.
+
+## The island and its outer land
+- The island has an outer ring with four more places: Sunny Beach (swim), Pine Trail (hike), Hoop Court (any sport) and Easy Rider (cycling). Each works like the gym: walk in, take a free spot, start the timer. The minutes are saved to the log.
+- The beach is open from the start. The others open at town levels 2, 3 and 4. Every two building upgrades raise the town by one level. Nobody can pay to open land.
+- Land that is still closed shows as a fenced plot with a padlock sign. Tap it to see what opens it.
+- **Whole map** shows the full island. Tap it again to go back.
+- The rule is `LAND` in `app/core.js`. The places are in `app/land.js`, and the map is in `app/village.js`.
+
+## Camera
+While you work out, run or walk, the camera stays near your character. The camera button changes the angle (Side, Front, Close-up, Behind, Wide), and your choice is remembered. Drag to look around; pinch or scroll to get nearer. "Just watch" shrinks the workout card. When you finish, your character cheers and the camera moves in on their face. Code: `app/camera.js`, and `frame()` in `app/village.js` for the town.
+
+## Characters and pets
+- New people start as Basil or Clementine, then change hair, face, skin, facial hair and clothes. Everything works for both. Anyone can change theirs later in **Profile > Change my character**.
+- Hair, faces, skin and facial hair are free. Extra clothes and pet accessories cost coins, which are earned and never sold.
+- Pets can have their own color, markings and accessories (**My Pets**). Up to three.
+- The code is in `app/chibi.js`. Older saved looks still work.
+
+## The sunny look
+
+Soft rounded 3D shapes, a low camera that follows your character, land that curves away, and place labels that float over each spot. Code: `app/village.js` (world, camera, labels), `app/food.css` (menus). The 3D-style menu icons are made by `app/tools/icons.html` and `app/tools/icons.js`. Still to come from the design plan: character and pet designer, home decorating, badge book.

@@ -1,0 +1,5 @@
+anthropic>=1.0
+stripe>=17
+starlette
+uvicorn
+cryptography

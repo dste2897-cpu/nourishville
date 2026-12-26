@@ -1,0 +1,33 @@
+"""Build preview/: NourishVille as three files that open without a server. python3 make_preview.py"""
+import base64, json, shutil, sys
+from pathlib import Path
+HERE = Path(__file__).parent
+OUT = HERE / (sys.argv[1] if len(sys.argv) > 1 else "preview")
+data = {"safety": json.loads((HERE.parent / "agents" / "iiy" / "safety_patterns.json").read_text())}
+page, tag = (HERE / "index.html").read_text(), '<script id="demo" type="application/json">'
+
+
+def fence(css):
+    """Keep the food screens' styles out of the 3D rooms: every rule only reaches inside #app and #dlg."""
+    import re
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+
+    def one(m):
+        pre = m[1].strip()
+        if pre.startswith("@") or re.fullmatch(r"(from|to|[\d.]+%)(\s*,\s*(from|to|[\d.]+%))*", pre):  # animation steps are not selectors
+            return m[1] + "{"
+        parts = re.split(r",(?![^()]*\))", pre)
+        return ",".join(x if x.strip().startswith(("#", ".conf", ".vh", "body:")) else ":where(#app,#dlg) " + x.strip() for x in parts) + "{"
+
+    return re.sub(r"([^{}]+)\{", one, css)
+
+
+js = "\n".join((HERE / f).read_text() for f in ("core.js", "data.js", "store.js"))
+page = page.replace("/*FOOD_CSS*/", fence((HERE / "food.css").read_text())).replace("/*FOOD_JS*/", (HERE / "food.js").read_text().replace("/*PROGPAGE_JS*/", (HERE / "progpage.js").read_text()).replace("/*VILLAGE_JS*/", (HERE / "village.js").read_text())).replace("/*OUTSIDE_JS*/", (HERE / "outside.js").read_text()).replace("/*OWN_JS*/", js + (HERE / "own.js").read_text() + "\n" + (HERE / "gym.js").read_text() + "\n" + (HERE / "program.js").read_text() + "\n" + (HERE / "decor.js").read_text() + "\n" + (HERE / "house.js").read_text() + "\n" + (HERE / "walk.js").read_text() + "\n" + (HERE / "camera.js").read_text() + "\n" + (HERE / "land.js").read_text() + "\n" + (HERE / "chibi.js").read_text() + "\n" + (HERE / "lofi.js").read_text() + "\n" + (HERE / "stations.js").read_text() + "\n" + (HERE / "amb.js").read_text() + "\n" + (HERE / "medals.js").read_text())
+page = page.replace('<script src="three.min.js"', '<script src="art.js"></script>\n<script src="three.min.js"').replace('<script src="/three.min.js"', '<script src="art.js"></script>\n<script src="/three.min.js"')
+assert page.count(tag + "null") == 1
+(OUT).mkdir(exist_ok=True)
+(OUT / "index.html").write_text(page.replace(tag + "null", tag + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")))
+shutil.copy(HERE / "three.min.js", OUT / "three.min.js")
+# all artwork in one file, so the page is three files instead of 160
+(OUT / "art.js").write_text("window.ART=" + json.dumps({f.stem: "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode() for f in sorted((HERE / "art").glob("*.webp")) if f.stem != "town"}))

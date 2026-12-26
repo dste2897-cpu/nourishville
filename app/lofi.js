@@ -1,0 +1,27 @@
+/* ---------- Slow, warm lo-fi versions of classical pieces, played here note by note so there is nothing to download.
+   Bach's Prelude in C, Pachelbel's Canon and Satie's first Gymnopedie are all long out of copyright; the soft drums, bass and arrangement are our own ---------- */
+const LOFI=(()=>{const hz=m=>440*2**((m-69)/12);
+const BACH=[[60,64,67,72,76],[60,62,69,74,77],[59,62,67,74,77],[60,64,67,72,76],[60,64,69,76,81],[60,62,66,69,74],[59,62,67,74,79],[59,60,64,67,72],[57,60,64,67,72],[50,57,62,66,72],[55,59,62,67,71],[55,58,64,67,73],[53,57,62,69,74],[53,56,62,65,71],[52,55,60,67,72],[52,53,57,60,65],[50,53,57,60,65],[43,50,55,59,65],[48,52,55,60,64],[48,52,55,60,64]];
+/* each piece: beats in a bar, speed, and a list of bars. A bar is [bass, chord, [[beat, note, length]…]] */
+const CAN=[[50,[62,66,69,73]],[45,[61,64,69,71]],[47,[62,66,69,71]],[42,[61,64,66,69]],[43,[62,66,67,71]],[50,[62,66,69,73]],[43,[62,64,67,71]],[45,[61,64,67,69]]],
+ TOP=[[78,76,74,73,71,69,71,73],[74,73,71,69,67,66,67,64]],
+ RUN=[[62,66],[69,67],[66,62],[66,64],[62,59],[62,69],[67,71],[69,67]],
+ canon=[];for(const v of[null,0,1,0,2])for(let i=0;i<8;i+=2){const a=CAN[i],b=CAN[i+1],m=[];if(v===2)for(const k of[0,1])RUN[i+k].forEach((n,q)=>m.push([k*2+q,n+12,1.3]));else if(v!==null)m.push([0,TOP[v][i],2.2],[2,TOP[v][i+1],2.2]);canon.push([[[0,a[0]],[2,b[0]]],[[0,a[1]],[2,b[1]]],m])}
+const GM=[[43,[59,62,66]],[38,[57,61,66]]],mel=[[],[],[],[],[[1,78],[2,81]],[[0,79],[1,78],[2,73]],[[0,71],[1,73],[2,74]],[[0,69,3.4]],[[0,66,5]],[],[],[],[[1,78],[2,81]],[[0,79],[1,78],[2,73]],[[0,71],[1,73],[2,74]],[[0,69,3.4]],[[0,66,5]],[]],
+ satie=mel.map((m,i)=>[[[0,GM[i%2][0]]],[[1,GM[i%2][1]]],m.map(n=>[n[0],n[1],n[2]||1.5])]);
+const bach=BACH.map(n=>[[[0,n[0]-12]],[],[0,2].flatMap(b=>[0,1,2,3,4,2,3,4].map((k,i)=>[b+i*.25,n[k],k===0?1.8:.9]))]);
+const SONG=[{n:'Prelude in C, Bach',beats:4,bpm:62,bars:bach},{n:'Canon in D, Pachelbel',beats:4,bpm:70,bars:canon},{n:'Gymnopedie No. 1, Satie',beats:3,bpm:66,bars:satie}];
+return(cx,to)=>{/* a warm, slightly worn tape: soft top end, a little room, a gentle wobble */
+ const G=(v,o)=>{const g=cx.createGain();g.gain.value=v;g.connect(o);return g},F=(t,f,q,o)=>{const x=cx.createBiquadFilter();x.type=t;x.frequency.value=f;x.Q.value=q;x.connect(o);return x},tape=F('lowpass',3400,.4,F('highpass',90,.3,to)),room=cx.createConvolver(),L=cx.sampleRate*1.7|0,ir=cx.createBuffer(2,L,cx.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*(1-i/L)**3.2}room.buffer=ir;room.connect(G(.2,tape));const keys=G(1,tape);keys.connect(room);
+ const wob=cx.createOscillator(),wd=cx.createGain();wob.frequency.value=.55;wd.gain.value=5;wob.connect(wd);wob.start();
+ /* dust and hiss */{const n=cx.sampleRate*6,b=cx.createBuffer(1,n,cx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*.012;for(let k=0;k<70;k++){const p=Math.random()*(n-90)|0,a=.12+Math.random()*.3;for(let i=0;i<60;i++)d[p+i]+=(Math.random()*2-1)*a*Math.exp(-i/9)}const s=cx.createBufferSource();s.buffer=b;s.loop=true;s.connect(F('highpass',900,.3,G(.16,to)));s.start()}
+ const hush=(()=>{const n=cx.sampleRate*.5|0,b=cx.createBuffer(1,n,cx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return b})();
+ const note=(m,t,len,v)=>{const f=hz(m),g=G(0,keys),end=t+Math.max(.5,len)+1.1;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(v*.42,t+.35);g.gain.exponentialRampToValueAtTime(.0004,end);for(const[k,a,ty]of[[1,1,'triangle'],[2,.22,'sine'],[3,.06,'sine']]){const o=cx.createOscillator();o.type=ty;o.frequency.value=f*k;wd.connect(o.detune);o.connect(G(a,g));o.start(t);o.stop(end+.02)}},
+ low=(m,t,len,v)=>{const g=G(0,tape),o=cx.createOscillator();o.type='triangle';o.frequency.value=hz(m);o.connect(F('lowpass',420,.5,g));g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.0005,t+len);o.start(t);o.stop(t+len+.05)},
+ kick=(t,v)=>{const g=G(0,tape),o=cx.createOscillator();o.frequency.setValueAtTime(125,t);o.frequency.exponentialRampToValueAtTime(46,t+.12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+.3);o.connect(g);o.start(t);o.stop(t+.32)},
+ hit=(t,v,f,q,len)=>{const s=cx.createBufferSource(),g=G(0,tape);s.buffer=hush;s.connect(F('bandpass',f,q,g));g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+len);s.start(t,Math.random()*.2);s.stop(t+len+.02)};
+ let si=Math.floor(Math.random()*SONG.length),bi=0,at=cx.currentTime+.6;
+ const bar=()=>{const S=SONG[si],b=60/S.bpm,B=S.bars[bi],R=()=>Math.random()*.018,sw=x=>x%1===.5?x+.09:x;for(const[k,m]of B[0])low(m,at+k*b,(S.beats===3?2.6:B[0].length>1?1.8:3.4)*b,.3);for(const[k,n]of B[1])n.forEach((m,i)=>note(m,at+k*b+i*.022+R(),2*b,.055));for(const[k,m,l]of B[2])note(m,at+k*b+R(),l*b,S===SONG[0]?.105:.15);
+  if(bi>=(S.beats===3?4:2)){if(S.beats===3){kick(at,.3);hit(at+2*b,.05,1700,.7,.16);for(const k of[1,1.5,2.5])hit(at+sw(k)*b,.022,7200,.8,.05)}else{kick(at,.38);kick(at+2.5*b+.05,.24);for(const k of[1,3])hit(at+k*b+.012,.085,1750,.7,.19);for(let k=0;k<4;k+=.5)hit(at+sw(k)*b,k%1?.018:.03,7200,.8,.05)}}
+  at+=S.beats*b;if(++bi>=S.bars.length){bi=0;si=(si+1)%SONG.length;at+=2.4}};
+ return{tick(){if(at<cx.currentTime-.2)at=cx.currentTime+.25;while(at<cx.currentTime+1.6)bar()},get now(){return SONG[si].n}}}})();
