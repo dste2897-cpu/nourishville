@@ -272,7 +272,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.id;
 document.addEventListener('input',e=>{if(e.target.id==='goal')goal=e.target.value});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.target.id==='ctext'){e.preventDefault();e.target.form.requestSubmit()}if(at==='street'&&view==='street'&&!moving&&!food?.on&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))step(e.key==='ArrowRight'?1:-1)});
 /*OWN_JS*/
-/*FOOD_JS*/if(DEMO&&(location.protocol==='file:'||location.hostname==='localhost'))Object.assign(window,{FP,LVP,at_:()=>at,MSG:()=>S.me.msgs,TOWNx:()=>food.town?.()||[],CAMx:CAM,AMBx:AMB,PROG,STN,MUS,OUTSIDE,DECO,IN,GY,camAt:()=>({yaw,dist,x:cam.position.x,y:cam.position.y,z:cam.position.z,me:you.g.position.toArray()}),daylight,own,demo,food,CORE,RE,FOODS,HSx:HS});
+/*FOOD_JS*/if(DEMO&&(location.protocol==='file:'||location.hostname==='localhost'))Object.assign(window,{BROCCI:CB,FP,LVP,at_:()=>at,MSG:()=>S.me.msgs,TOWNx:()=>food.town?.()||[],CAMx:CAM,AMBx:AMB,PROG,STN,MUS,OUTSIDE,DECO,IN,GY,camAt:()=>({yaw,dist,x:cam.position.x,y:cam.position.y,z:cam.position.z,me:you.g.position.toArray()}),daylight,own,demo,food,CORE,RE,FOODS,HSx:HS});
 try{const h=location.hash;if(DEMO){await demo.start();food.boot()}else apply(await http('state'));
  try{init()}catch(x){console.error(x);if(DEMO)no3d=true;else{$('#card').innerHTML='<h2>The town can\'t open here</h2><p>It needs 3D graphics (WebGL), which are off in this browser. Try another browser or device.</p>';throw 0}}
  if(LIVE&&h)history.replaceState(null,'','/');
