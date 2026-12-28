@@ -6,7 +6,7 @@ from functools import lru_cache
 MARK = "enc1:"
 # every column that can hold a member's own words, health details, or an agent's notes about them
 SEALED = {"clients": ["sector", "equipment", "goal", "health_flags", "notes"], "events": ["detail"], "sits": ["goal"], "training_plans": ["plan"], "messages": ["text"], "threads": ["content"], "escalations": ["reason"],
-          "approvals": ["payload"], "posts": ["sector", "text", "note"], "reports": ["text"], "audit": ["input"], "outbox": ["body"], "logs": ["data"], "cards": ["data"], "feed": ["data"]}
+          "approvals": ["payload"], "posts": ["sector", "text", "note"], "reports": ["text"], "audit": ["input"], "outbox": ["body"], "logs": ["data"], "cards": ["data"], "feed": ["data"], "phones": ["data"]}
 
 
 class KeyProblem(SystemExit):

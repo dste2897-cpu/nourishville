@@ -19,6 +19,6 @@ const b64=f=>new Promise((y,n)=>{const r=new FileReader;r.onload=()=>y(r.result.
 const sample={limits:async()=>({images:true}),json:async(p,o)=>(await call('meal',o.images?{photo:await b64(o.images[0])}:{text:o.typed},9e4)).meal};
 return{me,call,get out(){return out},
  async coach(chat,care,tools,day){let r=await call('coach',{chat,care,day},9e4);while(r.calls){const results={};for(const c of r.calls){const t=tools.find(t=>t.name===c.name);results[c.id]=t?await t.execute(c.input):{refused:'No such tool'}}r=await call('coach_more',{turn:r.turn,results},9e4)}return r},
- async leave(path='logout',b){await call(path,b);out=true;location.replace('/door#bye')},
+ async leave(path='logout',b){await window.ONLINE.bye?.();await call(path,b);out=true;location.replace('/door#bye')},
  use:async n=>({db,user:{id:async()=>me.id},sample:me.ai?sample:null})[n]??null}})();
 window.claude={use:ONLINE.use};

@@ -33,6 +33,15 @@ New people answer about five minutes of quick questions. Their answers make a we
 - **Messages** are ready-made, so nobody can type at anyone. Friends can be removed, blocked or reported.
 - On the demo page, friends are practice characters. Real friends need the online version.
 
+## My routine, reminders and the celebration
+- **My routine:** open **Quests**, then **My routine**, and pick your workout days, like Monday to Saturday. A planned day counts after 10 minutes of movement. Miss one and this streak starts again. At least one day a week stays for rest, and breaks or "I don't feel right" pause it safely. The older daily-log streak still forgives one missed day a week.
+- **Countdown:** on a planned day, a timer appears when 6 hours are left. Brocci panics at 3 hours and is sad in the last hour.
+- **On the phone:** when the app is online, **Phone reminders** sends one message at 3 hours left and one at 1 hour left. An iPhone needs the app added to its Home Screen first. A timer that ticks on the lock screen needs a real iPhone or Android app.
+- **The transformation:** at 10, 25, 50, 100, 200 and 365 days, the character powers up, turns gold and floats. It plays once for each, with bonus coins, and can be watched again under **My routine**. With reduced motion on, it is a still picture.
+- **Coins:** 10 extra for keeping a planned day, and 20 to 100 for each streak celebration.
+- **Waist:** a character started as Clementine gets a more defined waist with steady weeks, or with private weigh-ins on the **Progress** page. It stops at a healthy weight, ignores losing faster than 1% a week, and never goes back.
+- **Brocci's tips:** `app/tips.js` holds 32 tips. Each names its study and links to it on PubMed. They are picked for the person's goal and places, and left out where a health answer rules them out. Add a tip only after reading the study.
+
 ## Good to know
 - **Numbers are estimates.** Foods without numbers are left out of totals, and the app says so. Photo estimates can be well off.
 - **It isn't medical advice.** Never use it for insulin doses or to decide a food is safe for an allergy. The "May contain" warnings can miss things.

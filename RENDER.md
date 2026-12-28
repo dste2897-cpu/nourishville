@@ -47,6 +47,7 @@ The app stops the AI at 50 cents per person per day and $25 a day for everyone. 
 - [ ] Join on your phone with the invite code. Log a meal, close the page, and check it is still there on your computer
 - [ ] Take a photo of some food, and send the Coach a message
 - [ ] Ask a friend to join. Both turn on **Settings**, then **Other people**. Find each other in town and in the gym, and wave
+- [ ] On your phone, open **Quests**, then **My routine**, then **Phone reminders**, turn them on and send yourself a test. On an iPhone, add the app to your Home Screen first
 - [ ] Next morning, check the owner page shows last night's backup
 - [ ] After a few days, compare your Claude bill with the costs on the owner page
 

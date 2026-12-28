@@ -24,7 +24,7 @@ A later rule can only choose between things the earlier ones allow.
 A doctor's yes lasts one year. Then the app asks again.
 
 ## Body size
-Height and weight are optional. They are never shown to anyone, never scored, and never used as a label.
+Height and weight are optional. They are never shown to anyone, never scored, and never used as a label. Weigh-ins are optional too. They can only shape the waist of the person's own character.
 - **Higher weight:** more of the session is steady cardio, on machines that are kind to joints, and lifting always stays in.
 - **Low weight:** cardio is kept short, even if the goal is weight loss.
 - **"I carry a lot of muscle":** body size is ignored, because the usual formula gets muscular people wrong.

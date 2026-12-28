@@ -8,6 +8,7 @@ import base64, binascii, contextlib, hashlib, hmac, json, os, re, secrets, sys, 
 from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / "agents"))
 os.environ.setdefault("IIY_APP", "NourishVille")
@@ -17,7 +18,7 @@ from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from starlette.routing import Route
-from iiy import accounts, config as C, keeper, notify, runtime, safety, vault
+from iiy import accounts, config as C, keeper, notify, runtime, safety, phone, vault
 from iiy.db import DB, turn
 
 ON_RENDER = bool(os.environ.get("RENDER"))
@@ -26,6 +27,7 @@ if not os.environ.get("IIY_URL"):
 PATH = os.environ.get("IIY_DB", "app.db")
 INVITE = os.environ.get("IIY_INVITE", "").strip()
 URL = os.environ["IIY_URL"].rstrip("/")
+SITE = URL if URL.startswith("https://") else "https://localhost"  # who push services can contact
 LOCAL, HTTPS = urlsplit(URL).hostname in ("localhost", "127.0.0.1"), URL.startswith("https://")
 if not (HTTPS or LOCAL):
     raise SystemExit("IIY_URL must start with https:// so passwords and health details are encrypted on the way.")
@@ -317,7 +319,7 @@ def stats(b):
     """The card others can open. Whole numbers and short plain words only: never meals, weight, sleep or health answers."""
     b = b if isinstance(b, dict) else {}
     lv = b.get("lv") if isinstance(b.get("lv"), list) else []
-    return {"r": whole(b.get("r"), 5), "d": whole(b.get("d"), 30), **{k: whole(b.get(k)) for k in ("s", "w", "h", "n")}, "lv": [whole(x, 999) for x in lv[:5]], "now": doing(b.get("now"))}
+    return {"r": whole(b.get("r"), 5), "d": whole(b.get("d"), 30), "rs": whole(b.get("rs"), 9999), "rd": whole(b.get("rd"), 127), **{k: whole(b.get(k)) for k in ("s", "w", "h", "n")}, "lv": [whole(x, 999) for x in lv[:5]], "now": doing(b.get("now"))}
 
 
 def doing(b):
@@ -507,11 +509,45 @@ def crowd(db, u, b):
     return {"ex": {r["ex"]: round(r["r"], 1) for r in rows}}
 
 
+# ---------------------------------------------------------------- reminders on their own phone
+def push(db, u, b):
+    op = b.get("op")
+    if op == "key": return {"key": phone.public(db)}
+    s = phone.fine(b.get("sub"))
+    if not s:
+        raise ValueError("This phone's reminders can't be set up. Try another browser.")
+    mark = hashlib.sha256((SALT + s["endpoint"]).encode()).hexdigest()
+    if op == "on":
+        try:
+            tz = str(b.get("tz") or "")[:60]
+            ZoneInfo(tz)
+        except (KeyError, ValueError, OSError):
+            tz = str(keeper.zone())
+        db.run("INSERT INTO phones(user_id,mark,tz,data,at) VALUES(?,?,?,seal(?),?) ON CONFLICT(mark) DO UPDATE SET sent=CASE WHEN user_id=excluded.user_id THEN sent ELSE '' END, user_id=excluded.user_id, tz=excluded.tz, data=excluded.data, at=excluded.at",
+               u["id"], mark, tz, json.dumps(s), time.time())
+        db.run("DELETE FROM phones WHERE user_id=? AND id NOT IN (SELECT id FROM phones WHERE user_id=? ORDER BY at DESC, id DESC LIMIT ?)", u["id"], u["id"], phone.MOST)
+        return {}
+    if op == "off":
+        db.run("DELETE FROM phones WHERE user_id=? AND mark=?", u["id"], mark)
+        return {}
+    if op == "test":
+        accounts.limit(db, f"push:{u['id']}", 6, 15)
+        row = db.one("SELECT * FROM phones WHERE user_id=? AND mark=?", u["id"], mark)
+        try:
+            ok = bool(row) and phone.send(db, row, {"title": "Hi, it's Brocci!", "body": "Reminders work on this phone.", "face": "happy"}, 600, SITE)
+        except OSError:
+            ok = False
+        if not ok:
+            raise ValueError("That didn't go through. Turn reminders off and on, then try again.")
+        return {"message": "Sent. It should arrive in a few seconds."}
+    raise ValueError("Unknown action")
+
+
 # ---------------------------------------------------------------- accounts
 def remove(db, u):
     """Take a person and their log out. Nightly backups that hold them are gone within about two weeks."""
     with db.all_or_nothing():
-        for t in ("logs", "sessions", "devices", "resets", "name_reports", "learned", "friends", "cards", "feed"):
+        for t in ("logs", "sessions", "devices", "resets", "name_reports", "learned", "friends", "cards", "feed", "phones"):
             db.run(f"DELETE FROM {t} WHERE user_id=?", u["id"])
         db.run("DELETE FROM name_reports WHERE by_id=?", u["id"])
         db.run("DELETE FROM friends WHERE other_id=?", u["id"])
@@ -605,6 +641,7 @@ def act(name, b, token, ip, device, uid):
         elif name == "friends": out = friends(db, u, b)
         elif name == "learn": out = learn(db, u, b)
         elif name == "crowd": out = crowd(db, u, b)
+        elif name == "push": out = push(db, u, b)
         elif name == "delete_account":
             accounts.limit(db, f"change:{u['id']}", 6, 15)
             if not accounts._matches(str(b.get("password") or "")[:200], u["password"]):
@@ -620,7 +657,7 @@ def act(name, b, token, ip, device, uid):
 
 # ---------------------------------------------------------------- pages
 CSP = ("default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
-       "connect-src 'self'; img-src 'self' data: blob:; media-src blob: data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+       "connect-src 'self'; manifest-src 'self'; worker-src 'self'; img-src 'self' data: blob:; media-src blob: data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
 SLOW, PULSE = anyio.CapacityLimiter(12), anyio.CapacityLimiter(2)
 safe = lambda o: json.dumps(o, ensure_ascii=False).replace("<", "\\u003c")
 
@@ -749,6 +786,7 @@ class Health:
 async def lifespan(app):
     stop = threading.Event()
     threading.Thread(target=every, args=(stop, 5, "Delivery", notify.tick), daemon=True).start()
+    threading.Thread(target=every, args=(stop, 120, "Phone reminders", lambda db: phone.tick(db, SITE)), daemon=True).start()
     threading.Thread(target=every, args=(stop, 300, "Nightly", lambda db: [print("Nightly work done for", d, flush=True) for d in keeper.tick(db, PATH)]), daemon=True).start()
     yield
     stop.set()
@@ -759,10 +797,21 @@ if not (GAME / "index.html").is_file():
 MARK = hashlib.sha256(b"".join((GAME / f).read_bytes() for f in ("art.js", "three.min.js")) + (HERE / "live.js").read_bytes()).hexdigest()[:12]
 _page = (GAME / "index.html").read_text().replace('src="art.js"', f'src="/art.js?{MARK}"').replace('src="three.min.js"', f'src="/three.min.js?{MARK}"')
 _at = _page.index('<script src="/art.js')
+_page = _page.replace("</head>", '<link rel="manifest" href="/app.webmanifest"><link rel="apple-touch-icon" href="/icon.png"><link rel="icon" href="/icon.png"><meta name="theme-color" content="#7cc65a"></head>', 1)
+_at = _page.index('<script src="/art.js')
 PAGE = _page[:_at], _page[_at:]
+MANIFEST = json.dumps({"name": "NourishVille", "short_name": "NourishVille", "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#c5efb4", "theme_color": "#7cc65a",
+                       "icons": [{"src": "/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]})
+
+
+async def icon(r):
+    face = r.url.query if r.url.query in ("panic", "sad") else "happy"
+    return FileResponse(HERE / "icons" / f"{face}.png", media_type="image/png", headers={"cache-control": "public, max-age=86400"})
+
 JS = "text/javascript"
 app = Starlette(lifespan=lifespan, routes=[Route("/", home), Route("/door", door), Route("/owner", owner_page), Route("/art.js", big(GAME / "art.js", JS)), Route("/three.min.js", big(GAME / "three.min.js", JS)), Route("/usda.js", big(GAME / "usda.js", JS)),
-                                           Route("/live.js", big(HERE / "live.js", JS)), Route("/api/{name}", api, methods=["POST"])])
+                                           Route("/live.js", big(HERE / "live.js", JS)), Route("/sw.js", lambda r: FileResponse(HERE / "sw.js", media_type=JS, headers={"cache-control": "no-cache"})), Route("/icon.png", icon),
+                                           Route("/app.webmanifest", lambda r: Response(MANIFEST, media_type="application/manifest+json")), Route("/api/{name}", api, methods=["POST"])])
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", urlsplit(URL).hostname])
 app.add_middleware(GZipMiddleware, minimum_size=2000, compresslevel=5)
 app.add_middleware(Headers)

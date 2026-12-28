@@ -29,7 +29,7 @@ const extras=m=>{const g=new Set((m.foods||[]).map(f=>f.g)),o=[];for(const k of[
 const mealXp=m=>XPS.meal+extras(m).length*XPS.extra+Math.max(0,Math.min(150,+m.bonus||0));
 const mealSum=m=>total(m.foods,m.size||1);
 function day(d){const L=live(d),meals=L.filter(i=>i.t==='meal'),moves=L.filter(i=>i.t==='move'),care=L.filter(i=>i.t==='care');
- const o={d:d?.d,meals,moves,care,cups:L.filter(i=>i.t==='water').length,rest:L.some(i=>i.t==='rest'),sleep:L.filter(i=>i.t==='sleep').at(-1)||null,moved:moves.reduce((s,m)=>s+(+m.m||0),0),nut:sum(meals.map(mealSum))};
+ const o={d:d?.d,meals,moves,care,cups:L.filter(i=>i.t==='water').length,kg:+L.filter(i=>i.t==='weigh'&&i.kg>=30&&i.kg<=350).at(-1)?.kg||null,rest:L.some(i=>i.t==='rest'),sleep:L.filter(i=>i.t==='sleep').at(-1)||null,moved:moves.reduce((s,m)=>s+(+m.m||0),0),nut:sum(meals.map(mealSum))};
  o.active=!!(meals.length||moves.length||o.cups||o.rest);
  const g=new Set;for(const m of meals)for(const f of m.foods||[])g.add(f.g);o.groups=g;
  /* a finished set of quests and a lesson pay once a day each, and never keep a streak by themselves */
@@ -63,11 +63,21 @@ function fold(profile,days,today){const WORD={beans:/bean|lentil|chickpea|hummus
  const love={broccy:c.veg*10,aqua:c.fillWater*3,proteo:c.protein*10,sunny:c.breakfast*15,nutrina:c.plates*12,fiberon:c.grain*10,glowbi:c.days*10,zenza:c.rests*40,vitalis:c.moveDays*20,bunny:c.fruit*10,dragon:c.meals*5};
  for(const k in love){let x=Math.round(love[k]*(own.has('bed')?1.25:1)),l=1;while(x>=l*25){x-=l*25;l++}pets[k]={lv:l,xp:x,need:l*25}}
  const fit={};for(const k in fp){let x=fp[k],l=1;while(x>=60+l*20){x-=60+l*20;l++}fit[k]={lv:l,have:x,need:60+l*20,all:fp[k]}}
+ const rt=routine(S,profile.rou,today,[...(profile.breaks||[]),...(profile.hold?[{from:profile.hold,to:today}]:[])]);coins+=rt.total*PLAN+MARKS.reduce((n,[m,x])=>n+(Math.max(rt.best,st.best)>=m?x:0),0);
  const rk=rank(S,today),town=1+Math.floor(c.built/2),shields=led.filter(x=>x.w==='shield').length-st.used;
- return{S,c,b,coins:Math.max(0,coins-spent),owe:Math.max(0,spent-coins),earned:coins,spent,xpAll:xp,xp:r,lv,need:lvNeed(lv),streak:st.now,best:st.best,covered:st.covered,freeNow:st.freeNow,shields,own,tried,pets,fit,rank:rk,town,today:S[today]||day({d:today,items:{}})}}
+ return{S,c,b,coins:Math.max(0,coins-spent),owe:Math.max(0,spent-coins),earned:coins,spent,xpAll:xp,xp:r,lv,need:lvNeed(lv),streak:st.now,best:st.best,covered:st.covered,freeNow:st.freeNow,shields,own,tried,pets,fit,rank:rk,rt,shape:shape(S,+profile.cm||0,today),town,today:S[today]||day({d:today,items:{}})}}
 /* your fitness label. A week counts once you move for 10 minutes on two days, and more than two adds nothing, so only turning up week after week lifts it. It never goes down */
 const RANK=[['Newbie',0],['Rookie',2],['Regular',6],['Solid',12],['Athlete',26],['Legend',52]];
 function rank(S,today){const W={},mon=d=>add(d,-((noon(d).getDay()+6)%7)),now=mon(today);for(const d in S)if(d<=today&&S[d].moved>=10){const m=mon(d);W[m]=(W[m]||0)+1}const good=w=>(W[w]||0)>=2,weeks=Object.keys(W).filter(good).length;let i=0;while(RANK[i+1]&&weeks>=RANK[i+1][1])i++;let run=good(now)?1:0;for(let w=add(now,-7);good(w);w=add(w,-7))run++;const nx=RANK[i+1];return{i,n:RANK[i][0],weeks,run,days:Math.min(2,W[now]||0),next:nx?nx[0]:null,left:nx?nx[1]-weeks:0,from:RANK[i][1],to:nx?nx[1]:RANK[i][1]}}
+/* Your own routine. hist is every version of it: [{from:'2026-12-28', on:[0,2,4]}], Monday is 0. Changing it never rewrites the past.
+   A planned day counts when you move for 10 minutes or more. Miss one and the streak starts again. Days on a break or on hold for your health are skipped */
+const MARKS=[[10,20],[25,30],[50,50],[100,100],[200,100],[365,200]],PLAN=10;
+function routine(S,hist,today,off=[]){const H=(Array.isArray(hist)?hist:[]).filter(h=>/^\d{4}-\d\d-\d\d$/.test(h?.from)&&Array.isArray(h.on)).sort((a,b)=>a.from<b.from?-1:1),wd=d=>(noon(d).getDay()+6)%7,at=d=>{let r=null;for(const h of H)if(h.from<=d)r=h;return r},plan=d=>!!at(d)?.on.includes(wd(d)),out=d=>off.some(b=>d>=b.from&&d<=b.to),hit=d=>(S[d]?.moved||0)>=10;
+ const r={set:H.length>0&&!!H.at(-1).on.length,on:H.at(-1)?.on||[],from:H.at(-1)?.from||null,now:0,best:0,total:0,lost:null,due:false,done:false,off:out(today),plan:plan(today)};if(!H.length)return{...r,week:[]};
+ /* never look back further than two years */let d=H[0].from;if(gap(d,today)>800)d=add(today,-800);for(;d<=today;d=add(d,1)){if(!plan(d))continue;if(hit(d)){r.now++;r.total++;r.best=Math.max(r.best,r.now);continue}if(d===today||out(d))continue;if(r.now)r.lost={d,n:r.now};r.now=0}
+ r.done=r.plan&&hit(today);r.due=r.plan&&!r.done&&!r.off;const m=add(today,-wd(today));r.week=[0,1,2,3,4,5,6].map(i=>{const x=add(m,i);return{d:x,s:!plan(x)?hit(x)?'extra':'free':hit(x)?'done':out(x)?'off':x<today?'miss':x===today?'today':'next'}});return r}
+/* how much slimmer your character's waist is, 0 to 5, from weigh-ins you chose to log. It stops at a healthy weight, never counts faster than 1% a week, and never goes back */
+function shape(S,cm,today){const L=Object.keys(S).filter(d=>d<=today&&S[d].kg).sort().map(d=>[d,S[d].kg]);if(L.length<2||!cm)return 0;const[d0,w0]=L[0],low=21*(cm/100)**2;if(w0<=low)return 0;const goal=Math.max(w0*.9,low);let b=0;for(const[d,w]of L)b=Math.max(b,Math.min(w0-Math.max(w,low),w0*.01*gap(d0,d)/7));return Math.max(0,Math.min(5,Math.floor(b/(w0-goal)*5+.001)))}
 /* the friends' board: at most 20 a day. A rest day counts as much as a workout, so nobody wins by overdoing it */
 function points(S,today){const mon=add(today,-((noon(today).getDay()+6)%7));let n=0;for(let i=0;i<7;i++){const o=S[add(mon,i)];if(o)n+=(o.moved>=10||o.rest?10:0)+(o.cups>=4?5:0)+(o.meals.length>=2?5:0)}return{wk:mon,n}}
 /* average of the days that have numbers, so an empty day never looks like eating nothing */
@@ -75,5 +85,5 @@ function range(S,today,n){const L=[];for(let i=n-1;i>=0;i--){const d=add(today,-
 /* two copies of the same record: the newer version of each item wins, and nothing is lost */
 const newer=(a,b)=>!a?b:!b?a:(b.u||0)>(a.u||0)?b:a;
 function merge(a,b){if(!a)return b;if(!b)return a;const items={...a.items};for(const id in b.items||{})items[id]=newer(items[id],b.items[id]);return{...a,...b,items}}
-return{RANK,rank,points,PERK,PERKMAX,perks,sleepScore,pad,iso,noon,add,gap,day,fold,range,streaks,total,mealSum,sum,merge,newer,needs,cost,lvNeed,extras,mealXp,live,CAP,COIN,XPS,GROUPS,FOOD,TWN,LAND,NUT}})();
+return{MARKS,PLAN,routine,shape,RANK,rank,points,PERK,PERKMAX,perks,sleepScore,pad,iso,noon,add,gap,day,fold,range,streaks,total,mealSum,sum,merge,newer,needs,cost,lvNeed,extras,mealXp,live,CAP,COIN,XPS,GROUPS,FOOD,TWN,LAND,NUT}})();
 if(typeof module!=='undefined')module.exports=CORE;
