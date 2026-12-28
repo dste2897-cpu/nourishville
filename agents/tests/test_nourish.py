@@ -135,7 +135,7 @@ def test_people_are_hidden_until_they_choose(n):
     assert a.do("wave").json()["code"] == "hidden"
     a.do("here", **at); p = b.do("here", show=False).json()["people"]
     assert len(p) == 1 and p[0]["name"] == "Ana" and p[0]["look"] == {"hair": "bob", "x": ""} and p[0]["spot"] == 3
-    assert "a@example.com" not in json.dumps(p) and set(p[0]) == {"id", "name", "look", "pets", "place", "room", "spot", "act", "on", "x", "z", "wave"}
+    assert "a@example.com" not in json.dumps(p) and set(p[0]) == {"id", "name", "look", "pets", "place", "room", "spot", "act", "on", "x", "z", "wave", "st"}
     r = b.do("here", **{**at, "name": "Ben"}).json(); assert r["clash"] is True  # the first to a spot keeps it
     b.do("wave", to=p[0]["id"]); assert a.do("here", **at).json()["waves"] == ["Ben"] and a.do("here", **at).json()["waves"] == []
     a.do("here", show=False); assert b.do("here", show=False).json()["people"] == []
@@ -185,3 +185,47 @@ def test_shared_learning_needs_a_crowd_and_can_be_undone(n):
     ex = a.do("crowd", group=g).json()["ex"]; assert set(ex) == {"Bench press"} and ex["Bench press"] < .2
     assert a.do("crowd", group="lose-new-low").json() == {"ex": {}}
     a.do("learn", off=True); assert a.do("crowd", group=g).json() == {"ex": {}} and not db.all("SELECT * FROM learned WHERE user_id<1000"); db.con.close()
+
+
+def fr(p, op="get", **k): return p.do("friends", op=op, **k)
+def pals(n, *names):
+    P = [Person(n, f"{x.lower()}@example.com") for x in names]
+    for p, x in zip(P, names): p.code = fr(p, "put", card={"name": x, "look": {"skin": "#fff"}, "st": {"r": 2, "s": 5, "w": 7, "h": 12, "n": 20, "lv": [3, 2, 1, 1, 1]}, "prs": [{"n": "Bench press", "w": 135, "r": 5, "u": "lb"}], "pts": 60, "wk": "2026-12-28"}).json()["code"]
+    return P
+
+
+def test_friends_need_two_yeses_and_see_only_what_is_shared(n):
+    a, b, c = pals(n, "Ana", "Ben", "Cy")
+    assert Person(n, "d@example.com").do("friends").status_code == 409, "nothing until you turn it on"
+    assert fr(a, "ask", code="ZZZZZZZZ").status_code == 409 and fr(a, "ask", code=a.code).status_code == 409
+    assert "Request sent" in fr(a, "ask", code=b.code.lower()).json()["message"]
+    g = fr(b).json(); assert g["friends"] == [] and g["asks"][0]["name"] == "Ana" and "st" not in g["asks"][0], "a stranger's request shows a name only"
+    aid = g["asks"][0]["id"]; assert fr(b, "say", id=aid, m=1).status_code == 409
+    fr(b, "answer", id=aid, yes=True); f = fr(a).json()["friends"][0]
+    assert (f["name"], f["st"]["r"], f["prs"][0]["w"], f["pts"]) == ("Ben", 2, 135, 60) and fr(c).json()["friends"] == []
+    fr(a, "did", k="gym", x={"what": "Push", "place": "Iron Kettle"}); fr(a, "did", k="gym", x={"what": "Push"}); fr(a, "say", id=f["id"], m=2)
+    L = fr(b).json()["feed"]; assert [x["k"] for x in L] == ["say", "gym"], "the same news is not repeated"
+    assert fr(b, since=L[0]["id"]).json()["feed"] == [] and fr(c).json()["feed"] == []
+    assert fr(a, "say", id=f["id"], m=99).status_code == 409 and fr(a, "say", id=f["id"], m="hey ugly").status_code == 409
+    fr(a, live={"what": "Push", "ex": "Bench press", "place": "Iron Kettle", "el": 600}); now = fr(b).json()["friends"][0]["now"]; assert now["what"] == "Push" and now["el"] >= 600
+    raw = Path(n.PATH).read_bytes() + b"".join(p.read_bytes() for p in Path(n.PATH).parent.glob("n.db-wal")); assert b"Bench press" not in raw
+    fr(a, "off"); f = fr(b).json()["friends"][0]; assert not f["on"] and "st" not in f and [x["k"] for x in fr(b).json()["feed"]] == ["say"]
+
+
+def test_friend_cards_are_cleaned_and_blocking_holds(n):
+    a, b = pals(n, "Ana", "Ben")
+    fr(a, "put", card={"name": "<b>Fuck</b>", "look": {}, "st": {"r": 99, "s": -4, "h": "x", "lv": "no", "now": {"what": "<img>"}}, "prs": [{"n": "<script>", "w": 5}, {"n": "Squat", "w": 1e9, "r": 3}], "pts": 9999, "wk": "x", "weight": 200, "meals": ["pizza"]})
+    fr(b, "ask", code=a.code); fr(a, "answer", id=fr(a).json()["asks"][0]["id"], yes=True); f = fr(b).json()["friends"][0]
+    assert f["name"] == "Neighbor" and f["st"]["r"] == 5 and f["st"]["s"] == 0 and f["st"]["now"] is None and [x["w"] for x in f["prs"]] == [1500] and f["pts"] == 140 and "pizza" not in json.dumps(f)
+    bid = fr(a).json()["friends"][0]["id"]; fr(a, "block", id=bid); assert fr(b).json()["friends"] == []
+    assert "Request sent" in fr(b, "ask", code=a.code).json()["message"] and fr(a).json()["asks"] == [], "they are never told"
+    assert fr(a, "say", id=bid, m=0).status_code == 409
+
+
+def test_friends_from_town_and_leaving(n):
+    a, b = pals(n, "Ana", "Ben"); a.do("here", show=True, place="gym", name="Ana", st={"r": 3, "h": 40, "now": {"what": "Legs", "el": 60}}); p = b.do("here").json()["people"][0]
+    assert p["st"]["r"] == 3 and p["st"]["now"]["what"] == "Legs"
+    fr(b, "ask", id=p["id"]); assert "friends now" in fr(a, "ask", code=b.code).json()["message"]
+    b.do("report", id=p["id"]); fr(b, "say", id=fr(b).json()["friends"][0]["id"], m=1)
+    b.do("delete_account", password=PW); assert fr(a).json()["friends"] == [] and fr(a).json()["feed"] == []
+    db = n.DB(n.PATH); assert not db.all("SELECT * FROM friends") and len(db.all("SELECT * FROM cards")) == 1; db.con.close()

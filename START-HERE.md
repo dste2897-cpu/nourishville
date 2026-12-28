@@ -26,6 +26,13 @@ New people answer about five minutes of quick questions. Their answers make a we
 
 `ALGORITHM.md` explains how the plan is chosen. The other people in the rooms, and how full the rooms are, are made up by the computer for now.
 
+## Levels and friends
+- **Fitness level:** Newbie, Rookie, Regular, Solid, Athlete, Legend. A steady week is moving 10 minutes on any 2 days, and steady weeks raise the level. Doing more in a week adds nothing, and the level never goes down. The character's arms and shoulders fill out as it rises.
+- **Cards:** tap anyone's name in a workout room to see what they are training, for how long, and their numbers beside yours. Tap **You** to see your own card.
+- **Friends:** open the **Lunchbox**, then **Friends**. It is off until someone turns it on, and both people must say yes. Each person chooses what friends see. What they ate, calories, weight, sleep and health answers are never sent.
+- **Messages** are ready-made, so nobody can type at anyone. Friends can be removed, blocked or reported.
+- On the demo page, friends are practice characters. Real friends need the online version.
+
 ## Good to know
 - **Numbers are estimates.** Foods without numbers are left out of totals, and the app says so. Photo estimates can be well off.
 - **It isn't medical advice.** Never use it for insulin doses or to decide a food is safe for an allergy. The "May contain" warnings can miss things.

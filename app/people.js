@@ -2,7 +2,7 @@
 const LVP=window.ONLINE&&(()=>{
 let list=[],busy=false,soon=0,sent='',shown='';const hid=new Set(own.LS.get('hid')||[]);
 const seen=()=>!!own.P?.set.seen&&own.P.set.done&&!own.example;
-function state(){const b={show:seen()};if(!b.show)return b;const inR=!food?.on&&GY.SPOTS[at],sit=S.me?.sit;Object.assign(b,{name:own.P.set.name,look:S.me.look,pets:own.P.mine});
+function state(){const b={show:seen()};if(!b.show)return b;const inR=!food?.on&&GY.SPOTS[at],sit=S.me?.sit;Object.assign(b,{name:own.P.set.name,look:S.me.look,pets:own.P.mine,st:FR.stat()});
  if(inR)Object.assign(b,{place:at,room:GY.srv,spot:sit?sit.spot:GY.seat,act:sit?GY.kindNow():'',on:!!ses&&!ses.paused&&!(GY.rest>Date.now())});
  else{const w=food?.where?.()||{};Object.assign(b,{place:'town',x:w.x||0,z:w.z||0,act:w.run||'',on:!!w.run})}return b}
 async function ping(){clearTimeout(soon);soon=setTimeout(ping,document.hidden||ONLINE.out?15000:4000);if(busy||ONLINE.out||document.hidden||!own.P)return;busy=true;try{const b=state(),j=await ONLINE.call('here',b,8000);list=j.people.filter(p=>!hid.has(p.id));

@@ -255,7 +255,7 @@ def here(u, b):
             place, room, spot = b["place"], int(num("room", 0, 49)), int(num("spot", -1, 30, -1))
             if spot >= 0 and any(k != uid and (p["place"], p["room"], p["spot"]) == (place, room, spot) for k, p in TOWN.items()):
                 clash, spot = True, -1
-            TOWN[uid] = {"id": person_id(uid), "name": show_name(b.get("name")), "look": tidy(b["look"]) if isinstance(b.get("look"), dict) else {}, "pets": tidy(b["pets"])[:3] if isinstance(b.get("pets"), list) else [],
+            TOWN[uid] = {"id": person_id(uid), "name": show_name(b.get("name")), "st": stats(b.get("st")), "look": tidy(b["look"]) if isinstance(b.get("look"), dict) else {}, "pets": tidy(b["pets"])[:3] if isinstance(b.get("pets"), list) else [],
                          "place": place, "room": room, "spot": spot, "act": tidy(str(b.get("act") or "")), "on": b.get("on") is True, "x": round(num("x", -99, 99), 1), "z": round(num("z", -199, 199), 1),
                          "at": now, "waved": (old or {}).get("waved", 0), "mail": (old or {}).get("mail", [])}
         else:
@@ -286,10 +286,189 @@ def wave(u, b):
 def report(db, u, b):
     with IN_TOWN:
         hit = next(((k, p["name"]) for k, p in TOWN.items() if p["id"] == b.get("id")), None)
+    if not hit:  # a friend, or someone who asked to be one, may not be in town
+        k = known(db, u, b.get("id"))
+        hit = k and (k, card_of(db, k)["name"])
     accounts.limit(db, f"report:{u['id']}", 10, 1440)
     if hit:
         db.run("INSERT OR REPLACE INTO name_reports VALUES(?,?,?,?)", hit[0], u["id"], hit[1], time.time())
     return {}
+
+
+# ---------------------------------------------------------------- friends. Both people must say yes, and each person's own device sends only what they chose to share
+LIVE = {}  # user id -> the workout going on now, in memory only
+SAYS = 16  # how many ready-made messages the page has. Only their numbers travel, so nobody can type at anyone
+KINDS = {"gym": 45, "done": 10, "pr": 0, "water": 180, "goal": 720, "food": 90}  # what friends hear about, and how many minutes before the same news again
+MOST_FRIENDS, KEEP_FEED = 100, 60
+LIFT = re.compile(r"[A-Za-z][A-Za-z0-9 ()-]{1,39}")
+LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+
+
+def words(v, n=30):
+    v = str(v or "")[:n]
+    return v if WORD.fullmatch(v) and not RUDE.search(re.sub(r"[\W_]", "", v)) else ""
+
+
+def whole(v, hi=99_999):
+    return int(max(0, min(hi, v))) if type(v) in (int, float) and v == v else 0
+
+
+def stats(b):
+    """The card others can open. Whole numbers and short plain words only: never meals, weight, sleep or health answers."""
+    b = b if isinstance(b, dict) else {}
+    lv = b.get("lv") if isinstance(b.get("lv"), list) else []
+    return {"r": whole(b.get("r"), 5), "d": whole(b.get("d"), 30), **{k: whole(b.get(k)) for k in ("s", "w", "h", "n")}, "lv": [whole(x, 999) for x in lv[:5]], "now": doing(b.get("now"))}
+
+
+def doing(b):
+    if not isinstance(b, dict) or not words(b.get("what")):
+        return None
+    return {"what": words(b["what"]), "ex": words(b.get("ex"), 40) if len(str(b.get("ex") or "")) <= 30 else "", "place": words(b.get("place")), "mu": words(b.get("mu")), "el": whole(b.get("el"), 4 * 3600), "p": b.get("p") is True}
+
+
+def lifts(v):
+    out = []
+    for x in v[:60] if isinstance(v, list) else []:
+        if isinstance(x, dict) and isinstance(x.get("n"), str) and LIFT.fullmatch(x["n"]) and not RUDE.search(x["n"].replace(" ", "")):
+            out.append({"n": x["n"], "w": round(min(1500, max(0, x["w"])), 1) if type(x.get("w")) in (int, float) else 0, "r": whole(x.get("r"), 200), "u": "kg" if x.get("u") == "kg" else "lb"})
+    return out
+
+
+def card_of(db, uid):
+    r = db.one("SELECT data,shown,at FROM cards WHERE user_id=?", uid)
+    try:
+        c = json.loads(r["data"]) if r and r["data"] else {}
+    except ValueError:
+        c = {}
+    return {"name": "Neighbor", "look": {}, "shown": bool(r and r["shown"]), "seen": r["at"] if r else 0, **c}
+
+
+def tied(db, uid, state="yes"):
+    return [r["other_id"] for r in db.all("SELECT other_id FROM friends WHERE user_id=? AND state=? ORDER BY at", uid, state)]
+
+
+def known(db, u, pid):
+    """The person behind an id, but only if they are already a friend or have asked to be one."""
+    ids = {r["other_id"] for r in db.all("SELECT other_id FROM friends WHERE user_id=?", u["id"])} | {r["user_id"] for r in db.all("SELECT user_id FROM friends WHERE other_id=? AND state='asked'", u["id"])}
+    return next((i for i in ids if person_id(i) == pid), None)
+
+
+def tell(db, to, frm, kind, data=None):
+    db.run("INSERT INTO feed(user_id,from_id,kind,data,at) VALUES(?,?,?,seal(?),?)", to, frm, kind, json.dumps(data or {}), time.time())
+    db.run("DELETE FROM feed WHERE user_id=? AND id<=(SELECT id FROM feed WHERE user_id=? ORDER BY id DESC LIMIT 1 OFFSET ?)", to, to, KEEP_FEED)
+
+
+def link(db, a, b, state):
+    db.run("INSERT INTO friends VALUES(?,?,?,?) ON CONFLICT(user_id,other_id) DO UPDATE SET state=excluded.state, at=excluded.at", a, b, state, time.time())
+
+
+def join(db, a, b):
+    for x in (a, b):
+        if len(tied(db, x)) >= MOST_FRIENDS:
+            raise Problem("full", f"That's {MOST_FRIENDS} friends, which is the most the app can hold.")
+    with db.all_or_nothing():
+        link(db, a, b, "yes")
+        link(db, b, a, "yes")
+        tell(db, b, a, "yes")
+
+
+def friends(db, u, b):
+    op, me = str(b.get("op") or "get"), u["id"]
+    row = db.one("SELECT code,shown FROM cards WHERE user_id=?", me)
+    if op == "put":  # turn friends on, or keep the card up to date
+        c = b.get("card") if isinstance(b.get("card"), dict) else {}
+        week = str(c.get("wk") or "")
+        data = {"name": show_name(c.get("name")), "look": tidy(c["look"]) if isinstance(c.get("look"), dict) else {}, "st": stats(c.get("st")) if c.get("st") else None, "prs": lifts(c.get("prs")),
+                "pts": whole(c.get("pts"), 140) if type(c.get("pts")) in (int, float) else None, "wk": week if DOC.fullmatch(week) and week != "profile" else ""}
+        code = row["code"] if row else "".join(secrets.choice(LETTERS) for _ in range(8))
+        db.run("INSERT INTO cards VALUES(?,?,1,seal(?),?) ON CONFLICT(user_id) DO UPDATE SET shown=1, data=excluded.data, at=excluded.at", me, code, json.dumps(data, ensure_ascii=False), time.time())
+        return {"code": code}
+    if op == "off":  # stop sharing: the card goes, and friends see only a name that isn't sharing
+        db.run("UPDATE cards SET shown=0, data=seal('{}') WHERE user_id=?", me)
+        db.run("DELETE FROM feed WHERE from_id=? AND kind NOT IN ('say','yes')", me)
+        with IN_TOWN:
+            LIVE.pop(me, None)
+        return {}
+    if not row or not row["shown"]:
+        raise Problem("off", "Turn on friends first.")
+    if op == "get":
+        now = time.time()
+        with IN_TOWN:
+            L = doing(b.get("live"))
+            if L: LIVE[me] = {**L, "from": now - L["el"], "at": now}
+            else: LIVE.pop(me, None)
+            busy = {k: dict(v) for k, v in LIVE.items() if now - v["from"] < 3 * 3600 and now - v["at"] < 2 * 3600}
+        def show(i, all_=True):
+            c = card_of(db, i)
+            out = {"id": person_id(i), "name": c["name"], "look": c["look"], "on": c["shown"]}
+            if all_ and c["shown"]:
+                l = busy.get(i)
+                out |= {"st": c.get("st"), "prs": c.get("prs") or [], "pts": c.get("pts"), "wk": c.get("wk"), "seen": c["seen"], "now": {**{k: l[k] for k in ("what", "ex", "place", "mu", "p")}, "el": round(now - l["from"])} if l else None}
+            return out
+        since, yes = whole(b.get("since"), 2**53), tied(db, me)
+        rows = db.all("SELECT id,from_id,kind,data,at FROM feed WHERE user_id=? AND id>? AND at>? ORDER BY id DESC LIMIT 60", me, since, now - 14 * 86400)
+        feed = [{"id": r["id"], "from": person_id(r["from_id"]), "name": card_of(db, r["from_id"])["name"], "k": r["kind"], "x": json.loads(r["data"]), "ago": round(now - r["at"])} for r in rows if r["from_id"] in yes]
+        return {"code": row["code"], "friends": [show(i) for i in yes], "asks": [show(r["user_id"], False) for r in db.all("SELECT user_id FROM friends WHERE other_id=? AND state='asked' ORDER BY at LIMIT 30", me)],
+                "sent": [show(i, False) for i in tied(db, me, "asked")], "feed": feed}
+    if op == "ask":
+        accounts.limit(db, f"friend:{me}", 20, 60, "That's a lot of requests. Try again in an hour.")
+        code, to = re.sub(r"[^A-Z0-9]", "", str(b.get("code") or "").upper()), None
+        if code:
+            r = db.one("SELECT user_id FROM cards WHERE code=? AND shown=1", code)
+            to = r and r["user_id"]
+            if not to: raise Problem("none", "Nobody has that friend code. Check it with your friend.")
+        else:
+            with IN_TOWN:
+                to = next((k for k, p in TOWN.items() if p["id"] == b.get("id")), None)
+            if not to: raise Problem("none", "They just left. Ask for their friend code instead.")
+        if to == me: raise Problem("self", "That's your own code. Share it with a friend.")
+        mine = db.one("SELECT state FROM friends WHERE user_id=? AND other_id=?", me, to)
+        theirs = db.one("SELECT state FROM friends WHERE user_id=? AND other_id=?", to, me)
+        if mine and mine["state"] == "yes": return {"message": "You're already friends."}
+        if theirs and theirs["state"] == "asked":
+            join(db, me, to)
+            return {"message": "You're friends now!"}
+        if not (theirs and theirs["state"] == "block") and len(tied(db, me, "asked")) < 30:
+            link(db, me, to, "asked")
+        return {"message": "Request sent. They need to say yes."}
+    to = known(db, u, b.get("id"))
+    if op == "did":
+        k, x = b.get("k"), b.get("x") if isinstance(b.get("x"), dict) else {}
+        if k not in KINDS: raise Problem("invalid", "That can't be shared.")
+        gap = KINDS[k]
+        try:
+            accounts.limit(db, f"did:{k}:{me}", 1 if gap else 5, gap or 720)
+        except accounts.Denied:
+            return {}  # said recently enough
+        pr = lifts([x.get("lift")])
+        data = {"what": words(x.get("what")), "place": words(x.get("place")), "m": whole(x.get("m"), 600), **({"lift": pr[0]} if pr else {})}
+        with db.all_or_nothing():
+            for i in tied(db, me):
+                tell(db, i, me, k, data)
+        return {}
+    if not to:
+        raise Problem("none", "That person isn't in your friends any more.")
+    if op == "answer":
+        if not db.one("SELECT 1 x FROM friends WHERE user_id=? AND other_id=? AND state='asked'", to, me):
+            return {}
+        if b.get("yes") is True: join(db, me, to)
+        else: db.run("DELETE FROM friends WHERE user_id=? AND other_id=?", to, me)
+        return {}
+    if op in ("drop", "block"):
+        with db.all_or_nothing():
+            db.run("DELETE FROM friends WHERE user_id=? AND other_id=?", me, to)
+            db.run("DELETE FROM friends WHERE user_id=? AND other_id=? AND state!='block'", to, me)
+            db.run("DELETE FROM feed WHERE (user_id=? AND from_id=?) OR (user_id=? AND from_id=?)", me, to, to, me)
+            if op == "block": link(db, me, to, "block")
+        return {}
+    if op == "say":
+        if to not in tied(db, me): raise Problem("none", "You need to be friends first.")
+        m = b.get("m")
+        if type(m) is not int or not 0 <= m < SAYS: raise Problem("invalid", "That message isn't on the list.")
+        accounts.limit(db, f"say:{me}:{to}", 10, 60, "That's a lot of messages to one friend. Give them a little time.")
+        tell(db, to, me, "say", {"m": m})
+        return {}
+    raise Problem("invalid", "Unknown action")
 
 
 # ---------------------------------------------------------------- learning from each other
@@ -332,15 +511,18 @@ def crowd(db, u, b):
 def remove(db, u):
     """Take a person and their log out. Nightly backups that hold them are gone within about two weeks."""
     with db.all_or_nothing():
-        for t in ("logs", "sessions", "devices", "resets", "name_reports", "learned"):
+        for t in ("logs", "sessions", "devices", "resets", "name_reports", "learned", "friends", "cards", "feed"):
             db.run(f"DELETE FROM {t} WHERE user_id=?", u["id"])
         db.run("DELETE FROM name_reports WHERE by_id=?", u["id"])
+        db.run("DELETE FROM friends WHERE other_id=?", u["id"])
+        db.run("DELETE FROM feed WHERE from_id=?", u["id"])
         db.run("DELETE FROM outbox WHERE address=?", u["email"])
         db.run("DELETE FROM clients WHERE id=? AND start_date IS NULL", u["client_id"])
         db.run("DELETE FROM users WHERE id=?", u["id"])
     TURNS.pop(u["id"], None)
     with IN_TOWN:
         TOWN.pop(u["id"], None)
+        LIVE.pop(u["id"], None)
 
 
 def owner_view(db):
@@ -420,6 +602,7 @@ def act(name, b, token, ip, device, uid):
         elif name == "here": out = here(u, b)
         elif name == "wave": out = wave(u, b)
         elif name == "report": out = report(db, u, b)
+        elif name == "friends": out = friends(db, u, b)
         elif name == "learn": out = learn(db, u, b)
         elif name == "crowd": out = crowd(db, u, b)
         elif name == "delete_account":

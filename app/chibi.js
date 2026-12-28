@@ -124,6 +124,8 @@ const EXF={
  flower(w){for(let i=0;i<5;i++)bl(w,.11,'#f06a8c',.68,.34+sin(i*1.257)*.13,.28+Math.cos(i*1.257)*.13,.6,1,1);bl(w,.07,'#ffd98a',.75,.34,.28)},
  earring(w){for(const s of[-1,1]){const o=tor(w,.09,.02,'#ffcf3a',s*.74,-.28,.02);o.rotation.y=PI/2-s*.3}},
  neck(w,p){const o=add(p.i,G('nk',()=>new T.TorusGeometry(.27,.115,10,26)),'#e2574c',0,1.13,.01);o.rotation.x=PI/2;const e=pill(p.i,.09,.24,'#e2574c',.2,.92,.36);e.rotation.set(-.3,0,.12);const f=bl(p.i,.1,'#fff',.22,.77,.42,1,.4,.7);return[o,e,f]}};
+/* what covers the shoulder (0) or the upper arm (1): a sleeve's colour, or nothing for bare skin */
+const SLV=(sh,me,low)=>{const st=sh?.[4]||'tee',c=sh?sh[2]:me.tc||'#e8735a',c2=sh?.[5]||'#fff';if(['hood','leaf','track','chefj'].includes(st))return c;if(low||st==='tank'||st==='jersey')return'';return['over','apron','stripe'].includes(st)?c2:c};
 /* ---- a person: the same joints as before, so every workout and scene still fits */
 person=function(o={}){const g=new T.Group(),i=new T.Group();g.add(i);const p={g,i,kit:[],gear:[]},limb=(x,y,r,l)=>{const v=new T.Group();v.position.set(x,y,0);const a=pill(v,r,l,'#fff',0,-l/2,0);a.name='a';i.add(v);return v};
  p.l=limb(-.2,.52,.165,.2);p.r=limb(.2,.52,.165,.2);p.body=add(i,BODY(),'#fff');p.body.rotation.y=PI;p.al=limb(-.33,1.06,.12,.32);p.ar=limb(.33,1.06,.12,.32);
@@ -132,6 +134,8 @@ person=function(o={}){const g=new T.Group(),i=new T.Group();g.add(i);const p={g,
 dress=function(p=you,me=lk()){const key=JSON.stringify(me);if(p.key===key)return;p.key=key;const sk=me.skin||FIRST.skin,hc=me.hc||FIRST.hc,s=spec(me),I=k=>me[k]?item(me[k]):null,sh=I('shirt'),lg=I('legs'),ft=I('shoes'),G2=me.gear||[];
  p.skin=s;p.face.material=face(s,0);const ink=mat(shade(sk,.93));p.ears.forEach(e=>{e.material=mat(sk);e.visible=me.hair!=='scarf'});p.nose.material=ink;
  hairdo(p,me.hair||'bob',hc,HATS[me.hat]);beard(p,me.beard,hc);p.wear.clear();for(const o of p.kit)o.removeFromParent();p.kit=[];const K=(...a)=>p.kit.push(...a);
+ /* turning up week after week makes the arms, chest and shoulders fuller. bd is 0 to 5 */
+ {const n=Math.max(0,Math.min(5,+me.bd||0));p.body.scale.set(1-n*.008,1,1-n*.008);if(n)for(const q of[-1,1])K(bl(p.i,.13+n*.014,SLV(sh,me,0)||(sh?sh[2]:'#e8735a'),q*(.17+n*.018),.95+n*.008,-.03,1.02,.95,1));for(const a of[p.al,p.ar]){const s=a===p.al?-1:1;a.position.x=s*(.33+n*.02);a.children[0].scale.set(1+n*.085,1,1+n*.085);if(n>1)K(bl(a,.125+n*.013,SLV(sh,me,0)||sk,s*.02,-.05,0,1,.9,1),bl(a,.11+n*.012,SLV(sh,me,1)||sk,0,-.2,.03+n*.008,.95,1.2,.9))}}
  /* top */
  const st=sh?.[4]||'tee',c=sh?sh[2]:me.tc||'#e8735a',c2=sh?.[5]||'#fff',long=['hood','leaf','track','chefj'].includes(st),nos=st==='tank'||st==='jersey',slv=st==='over'||st==='apron'?c2:st==='stripe'?c2:c;p.body.material=cloth(st,c,c2);
  for(const a of[p.al,p.ar]){a.children[0].material=mat(long?c:sk);K(bl(a,.14,sk,0,-.42,0));if(long)K(tube(a,.135,.135,.08,st==='track'?c2:shade(c,.82),0,-.33,0));else if(nos){const o=tor(a,.125,.028,c2,0,.02,0);o.rotation.x=PI/2;K(o)}else K(pill(a,.152,st==='comp'?.16:.1,slv,0,-.06,0))}
@@ -296,4 +300,4 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cb]');if(!
  if(busy9)return;const slot=SHOP[k]&&v!=='null';ask9=null;dr=apply(cur9(),k,v);if(you&&!calm)you.wave=last+.9;draw();again(`[data-cb="${d}"]`)||slot&&0||document.querySelector(`[data-cb^="${k}:"][aria-pressed=true]`)?.focus({preventScroll:true})});
 /* the camera moves to the part you are changing */
 const oldc=roomcam;roomcam=function(ph){if(you&&S.me)dress(you,at==='closet'?cur9():lk());/* the saved look, or what is being tried on */if(at!=='closet'||!you)return oldc(ph);const z=.6,f={hair:[1.95,2.7],face:[1.8,2.3],skin:[1.8,2.3],beard:[1.7,2.3],hat:[2.1,2.9],extra:[1.7,2.4],shirt:[1.35,3.1],legs:[1,2.7],shoes:[.7,2.2]}[tab]||[1.45,3.4];return[[0,f[0],z],f[1]*(ph?.95:1.25),f[1],.06]};
-return{brocci,mood,FEEL,brocPic,BPO,LK,get trying(){return dirty()},html,apply,full,pic:pic2,petPic,vary,WHO,PM,PSHOP,get tab(){return tab},set tab(v){tab=v},start(){tab='who';return{...FIRST,...WHO.basil.look}}}})();
+return{th,brocci,mood,FEEL,brocPic,BPO,LK,get trying(){return dirty()},html,apply,full,pic:pic2,petPic,vary,WHO,PM,PSHOP,get tab(){return tab},set tab(v){tab=v},start(){tab='who';return{...FIRST,...WHO.basil.look}}}})();

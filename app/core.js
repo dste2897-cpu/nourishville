@@ -63,12 +63,17 @@ function fold(profile,days,today){const WORD={beans:/bean|lentil|chickpea|hummus
  const love={broccy:c.veg*10,aqua:c.fillWater*3,proteo:c.protein*10,sunny:c.breakfast*15,nutrina:c.plates*12,fiberon:c.grain*10,glowbi:c.days*10,zenza:c.rests*40,vitalis:c.moveDays*20,bunny:c.fruit*10,dragon:c.meals*5};
  for(const k in love){let x=Math.round(love[k]*(own.has('bed')?1.25:1)),l=1;while(x>=l*25){x-=l*25;l++}pets[k]={lv:l,xp:x,need:l*25}}
  const fit={};for(const k in fp){let x=fp[k],l=1;while(x>=60+l*20){x-=60+l*20;l++}fit[k]={lv:l,have:x,need:60+l*20,all:fp[k]}}
- const town=1+Math.floor(c.built/2),shields=led.filter(x=>x.w==='shield').length-st.used;
- return{S,c,b,coins:Math.max(0,coins-spent),owe:Math.max(0,spent-coins),earned:coins,spent,xpAll:xp,xp:r,lv,need:lvNeed(lv),streak:st.now,best:st.best,covered:st.covered,freeNow:st.freeNow,shields,own,tried,pets,fit,town,today:S[today]||day({d:today,items:{}})}}
+ const rk=rank(S,today),town=1+Math.floor(c.built/2),shields=led.filter(x=>x.w==='shield').length-st.used;
+ return{S,c,b,coins:Math.max(0,coins-spent),owe:Math.max(0,spent-coins),earned:coins,spent,xpAll:xp,xp:r,lv,need:lvNeed(lv),streak:st.now,best:st.best,covered:st.covered,freeNow:st.freeNow,shields,own,tried,pets,fit,rank:rk,town,today:S[today]||day({d:today,items:{}})}}
+/* your fitness label. A week counts once you move for 10 minutes on two days, and more than two adds nothing, so only turning up week after week lifts it. It never goes down */
+const RANK=[['Newbie',0],['Rookie',2],['Regular',6],['Solid',12],['Athlete',26],['Legend',52]];
+function rank(S,today){const W={},mon=d=>add(d,-((noon(d).getDay()+6)%7)),now=mon(today);for(const d in S)if(d<=today&&S[d].moved>=10){const m=mon(d);W[m]=(W[m]||0)+1}const good=w=>(W[w]||0)>=2,weeks=Object.keys(W).filter(good).length;let i=0;while(RANK[i+1]&&weeks>=RANK[i+1][1])i++;let run=good(now)?1:0;for(let w=add(now,-7);good(w);w=add(w,-7))run++;const nx=RANK[i+1];return{i,n:RANK[i][0],weeks,run,days:Math.min(2,W[now]||0),next:nx?nx[0]:null,left:nx?nx[1]-weeks:0,from:RANK[i][1],to:nx?nx[1]:RANK[i][1]}}
+/* the friends' board: at most 20 a day. A rest day counts as much as a workout, so nobody wins by overdoing it */
+function points(S,today){const mon=add(today,-((noon(today).getDay()+6)%7));let n=0;for(let i=0;i<7;i++){const o=S[add(mon,i)];if(o)n+=(o.moved>=10||o.rest?10:0)+(o.cups>=4?5:0)+(o.meals.length>=2?5:0)}return{wk:mon,n}}
 /* average of the days that have numbers, so an empty day never looks like eating nothing */
 function range(S,today,n){const L=[];for(let i=n-1;i>=0;i--){const d=add(today,-i);L.push({d,...(S[d]||day({d,items:{}}))})}const f=L.filter(x=>x.nut.known);return{days:L,fed:f.length,avg:Object.fromEntries(NUT.map(k=>[k,f.length?f.reduce((s,x)=>s+x.nut[k],0)/f.length:null])),moved:L.reduce((s,x)=>s+x.moved,0),active:L.filter(x=>x.active).length}}
 /* two copies of the same record: the newer version of each item wins, and nothing is lost */
 const newer=(a,b)=>!a?b:!b?a:(b.u||0)>(a.u||0)?b:a;
 function merge(a,b){if(!a)return b;if(!b)return a;const items={...a.items};for(const id in b.items||{})items[id]=newer(items[id],b.items[id]);return{...a,...b,items}}
-return{PERK,PERKMAX,perks,sleepScore,pad,iso,noon,add,gap,day,fold,range,streaks,total,mealSum,sum,merge,newer,needs,cost,lvNeed,extras,mealXp,live,CAP,COIN,XPS,GROUPS,FOOD,TWN,LAND,NUT}})();
+return{RANK,rank,points,PERK,PERKMAX,perks,sleepScore,pad,iso,noon,add,gap,day,fold,range,streaks,total,mealSum,sum,merge,newer,needs,cost,lvNeed,extras,mealXp,live,CAP,COIN,XPS,GROUPS,FOOD,TWN,LAND,NUT}})();
 if(typeof module!=='undefined')module.exports=CORE;
