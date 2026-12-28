@@ -173,3 +173,15 @@ def test_backups_hold_the_logs(n):
     db = n.DB(n.PATH); n.keeper.tick(db, n.PATH, datetime(2026, 12, 26, 5, tzinfo=n.keeper.zone())); f = next(Path(n.PATH).parent.glob("backups/????-*.db"))
     a.do("save", doc="profile", items={"x": {"del": True, "u": 2}}, replace=True); n.keeper.restore(n.PATH, f)
     assert "kept" in json.dumps(n.read_log(n.DB(n.PATH), {"id": int(a.id)}, 0))
+
+
+def test_shared_learning_needs_a_crowd_and_can_be_undone(n):
+    a = Person(n, "a@example.com"); g = "muscle-some-any"
+    assert a.do("learn", group="anything", items=[]).status_code == 409 and a.do("crowd", group="x").status_code == 409
+    for _ in range(3): a.do("learn", group=g, items=[["Bench press", 1], ["Leg press", 0], ["<b>x</b>", 1], "junk"])
+    db = n.DB(n.PATH); rows = db.all("SELECT * FROM learned"); assert len(rows) == 2 and "muscle" not in json.dumps(rows) and rows[0]["offered"] == 3
+    assert a.do("crowd", group=g).json() == {"ex": {}}, "one person is never shown"
+    for i in range(n.ENOUGH - 1): db.run("INSERT INTO learned VALUES(?,?,?,9,0)", 1000 + i, rows[0]["grp"], "Bench press")
+    ex = a.do("crowd", group=g).json()["ex"]; assert set(ex) == {"Bench press"} and ex["Bench press"] < .2
+    assert a.do("crowd", group="lose-new-low").json() == {"ex": {}}
+    a.do("learn", off=True); assert a.do("crowd", group=g).json() == {"ex": {}} and not db.all("SELECT * FROM learned WHERE user_id<1000"); db.con.close()

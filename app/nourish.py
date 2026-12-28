@@ -292,11 +292,47 @@ def report(db, u, b):
     return {}
 
 
+# ---------------------------------------------------------------- learning from each other
+GROUP = re.compile(r"(lose|muscle|strong|energy|calm|health)-(new|some|used)-(low|any)")
+MOVE_NAME = re.compile(r"[A-Za-z][A-Za-z -]{2,39}")
+ENOUGH = 20  # fewer people than this in a group, and nothing is shown to anyone
+
+
+def _group(b):
+    g = str(b.get("group") or "")
+    if not GROUP.fullmatch(g):
+        raise Problem("invalid", "That can't be counted.")
+    return hmac.new(os.environ["IIY_KEY"].encode(), b"group:" + g.encode(), hashlib.sha256).hexdigest()[:24]
+
+
+def learn(db, u, b):
+    """Count which offered exercises one person finished. Only people who said yes in the app send this. {off: true} deletes their counts."""
+    if b.get("off") is True:
+        db.run("DELETE FROM learned WHERE user_id=?", u["id"])
+        return {}
+    g, items = _group(b), b.get("items")
+    accounts.limit(db, f"learn:{u['id']}", 12, 1440)
+    if not isinstance(items, list) or len(items) > 24:
+        raise Problem("invalid", "That can't be counted.")
+    with db.all_or_nothing():
+        for i in items:
+            if not (isinstance(i, list) and len(i) == 2 and isinstance(i[0], str) and MOVE_NAME.fullmatch(i[0])):
+                continue
+            db.run("INSERT INTO learned VALUES(?,?,?,1,?) ON CONFLICT(user_id,grp,ex) DO UPDATE SET offered=offered+1, done=done+excluded.done", u["id"], g, i[0], 1 if i[1] else 0)
+    return {}
+
+
+def crowd(db, u, b):
+    """How often similar people finish each exercise. Everyone counts once, however much they train, so one person can't sway it."""
+    rows = db.all("SELECT ex, AVG(1.0*done/offered) r FROM learned WHERE grp=? GROUP BY ex HAVING COUNT(*)>=?", _group(b), ENOUGH)
+    return {"ex": {r["ex"]: round(r["r"], 1) for r in rows}}
+
+
 # ---------------------------------------------------------------- accounts
 def remove(db, u):
     """Take a person and their log out. Nightly backups that hold them are gone within about two weeks."""
     with db.all_or_nothing():
-        for t in ("logs", "sessions", "devices", "resets", "name_reports"):
+        for t in ("logs", "sessions", "devices", "resets", "name_reports", "learned"):
             db.run(f"DELETE FROM {t} WHERE user_id=?", u["id"])
         db.run("DELETE FROM name_reports WHERE by_id=?", u["id"])
         db.run("DELETE FROM outbox WHERE address=?", u["email"])
@@ -384,6 +420,8 @@ def act(name, b, token, ip, device, uid):
         elif name == "here": out = here(u, b)
         elif name == "wave": out = wave(u, b)
         elif name == "report": out = report(db, u, b)
+        elif name == "learn": out = learn(db, u, b)
+        elif name == "crowd": out = crowd(db, u, b)
         elif name == "delete_account":
             accounts.limit(db, f"change:{u['id']}", 6, 15)
             if not accounts._matches(str(b.get("password") or "")[:200], u["password"]):

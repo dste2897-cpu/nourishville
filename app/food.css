@@ -424,3 +424,7 @@ body:has(#dlg:not([hidden])) #shine{visibility:hidden!important;transition:none!
 .sp3 b{min-width:86px;text-align:center}.sp3 button{min-width:46px;min-height:46px}.ws3{align-items:flex-start}.ws3 textarea,#cn3{width:100%;min-width:0;resize:vertical}.ws3 .num{margin-top:10px}
 .cv3{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:9px}.cv3 button{padding:0!important;overflow:hidden;height:auto;border-radius:14px}.cv3 img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.cv3 button[aria-pressed=true]{outline:4px solid #4c9a3d;outline-offset:1px}
 .mk3 button[aria-pressed=true]{background:#6b46c1!important;color:#fff!important}
+
+.pb9{height:12px;border-radius:7px;background:#ecdfc0;overflow:hidden}.pb9 i{display:block;height:100%;border-radius:7px;background:#62c94c;transition:width .3s}
+#app .pk9{display:flex;align-items:center;gap:10px;text-align:left;padding:11px 14px;min-height:56px;border-radius:18px}.pk9 .g b{display:block}.pk9 .s{display:block}#app .pk9.on{background:#dff5cf;border:2px solid #4f9a35;color:#21430f}.pk9 .vi,.pl9 .vi{flex:none;width:34px;height:34px}.pk9 .vi svg,.pl9 .vi svg{width:100%;height:100%;display:block}
+.pl9{gap:10px;align-items:center;text-align:left}.pl9 .g b,.pl9 .g .s{display:block}.dw9{width:42px;color:#5a2fa5}.wn9{border:2px solid #e8573f}.obw ul{text-align:left;margin:0;padding-left:20px}.obw details,.obw summary{text-align:left}#app .bg9,#dlg .bg9{min-height:68px;font-size:23px}

@@ -35,6 +35,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS one_sit ON sits(client_id) WHERE ended IS NULL
 CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS logs(user_id INTEGER, doc TEXT, item TEXT, u INTEGER, rev INTEGER, data TEXT, PRIMARY KEY(user_id, doc, item)) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS by_rev ON logs(user_id, rev);
+CREATE TABLE IF NOT EXISTS learned(user_id INTEGER, grp TEXT, ex TEXT, offered INTEGER, done INTEGER, PRIMARY KEY(user_id, grp, ex));
 CREATE TABLE IF NOT EXISTS name_reports(user_id INTEGER, by_id INTEGER, name TEXT, at REAL, PRIMARY KEY(user_id, by_id));
 CREATE TABLE IF NOT EXISTS devices(token TEXT PRIMARY KEY, user_id INTEGER, at REAL);
 CREATE INDEX IF NOT EXISTS by_talk ON messages(client_id, id);

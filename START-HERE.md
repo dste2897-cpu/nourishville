@@ -14,8 +14,17 @@ A meal and workout log that plays like a small town game. Log a meal, water, a w
 
 Made a mistake? Tap **Undo**, or tap the meal to change or delete it. Missed a day? Open **Progress**, then **Calendar**, and tap the day.
 
+## Getting started
+New people answer about five minutes of quick questions. Their answers make a weekly plan, and only the places they chose appear on their map. Change it later in **Settings**, under **My plan and my town**.
+
 ## Training in the gym
-Tap **Gym**, **Yoga**, **Dance** or **Lake** in the town, pick a room and tap a free spot. In the gym, choose the day (such as push day), pick equipment, then tick off each set. The sets are saved to the log and filled in for next time. The other people in the rooms, and how full the rooms are, are made up by the computer for now.
+1. Tap **Gym**, then **Start workout**.
+2. Choose what you're hitting, such as push, legs or an Arnold split day.
+3. Say how you feel. Sore areas are worked around.
+4. Check the plan, press **Start**, and the timer begins after 3, 2, 1.
+5. Tap once after each set. At the end, say if it was too easy or too hard, and the next plan adjusts.
+
+`ALGORITHM.md` explains how the plan is chosen. The other people in the rooms, and how full the rooms are, are made up by the computer for now.
 
 ## Good to know
 - **Numbers are estimates.** Foods without numbers are left out of totals, and the app says so. Photo estimates can be well off.
