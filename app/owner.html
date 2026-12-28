@@ -145,7 +145,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   else if(d.clear)run('clear',{cid:+d.clear},'Hold cleared. They can train again.');else if(d.chat){sel=+d.chat;link='';role==='owner'&&go('owner','members')}
   else if(b.id==='pub')run('public',{on:!ME().public});else if(b.id==='off')run('agents',{off:!S.owner.agents_off});
   else if(b.id==='human'){const m=S.owner.members.find(x=>x.id===sel);run('human',{cid:sel,on:!m.human})}
-  else if(b.id==='brief'){busy=true;render();act('brief').catch(x=>say(x.code==='rate_limited'?'Claude is busy. Try again in a minute.':x.message||'Could not write the brief.')).finally(()=>{busy=false;render()})}});
+  else if(b.id==='brief'){busy=true;render();act('brief').catch(x=>say(x.code==='rate_limited'?'The AI is busy. Try again in a minute.':x.message||'Could not write the brief.')).finally(()=>{busy=false;render()})}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.id;
   if(f==='gatef'){const b=e.target.querySelector('.go');b.disabled=true;gateErr='';act(mode,{email:$('#email')?.value,password:$('#pw')?.value,token:resetToken}).then(r=>{if(mode==='forgot'){mode='login';render();say(r.message);return}resetToken='';open=S.member?.me?.sector||open;render();scrollTo(0,0)}).catch(x=>{b.disabled=false;const p=$('.err');gateErr=x.message;p.textContent=x.message;p.hidden=false})}
   if(f==='pwf')run('password',{old:$('#oldpw').value,new:$('#newpw').value},'Password changed.');
