@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0}canvas{display:block}</style><body><script src="../../app/preview/three.min.js"></script><script src="kit.js"></script><script src="toy.js"></script><script>
+const only=q.get('c'),L=[['coach','curl'],['explorer','jump'],['lifter','wave'],['swimmer','stand'],['gardener','point']].filter(x=>!only||x[0]===only);
+L.forEach(([k,p],i)=>{const x=(i-(L.length-1)/2)*2.95,b=G(S,x,0,0);cyl(b,1.12,1.16,.2,'G',0,-.13,0,60);cyl(b,1.04,1.06,.12,['#2361e8','#1fb559','#ff5d4d','#ffb81c','#7d45e0'][only?0:i],0,0,0,60);toy(b,0,.07,0,.12,{...CAST[k],pose:p})});
+const cam=new T.PerspectiveCamera(17,W/H,1,80),D=+(q.get('d')||19);cam.position.set(0,D*.3+1.4,D);cam.lookAt(0,+(q.get('y')||1.5),0);Object.assign(sun.shadow,{});R.render(S,cam);window.ok=1;
+</script>

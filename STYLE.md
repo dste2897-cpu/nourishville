@@ -24,10 +24,20 @@ The owner's style guide (December 2026). Follow it for every screen, asset, icon
 - Upgrades must read at a glance: from simple and charming to multi-tiered, ornate and gold-trimmed, with lush planting and celebration.
 
 ## 5. Characters
-- Slightly oversized heads, expressive faces, thick wrists and ankles, chunky simplified hands (four-fingered glove or rounded fingers).
-- Large eyes with clear catchlights, thick expressive brows, readable mouths: wide grins, comic surprise, cheeky smirks.
-- Never stiff: mid-stride, celebrating, gesturing, reacting big.
-- Crisp, slightly oversized clothes, bold color blocks, iconic silhouettes (hats, glasses, badges, tools).
+Vinyl-toy bodies with simple newspaper-comic faces. No glossy film-style eyes, no anime anatomy.
+- **Proportions:** 2.5 to 3 heads tall. Pill or pear-shaped body, stubby tapered legs, small round shoes. The head with its hat or hair is nearly 40% of the height, and the hat or hair makes the outline.
+- **Hands:** short arms that widen toward puffy four-fingered hands, often white gloves or thick cuffs.
+- **Eyes:** small solid dark ovals with one tiny highlight, set close together, or a happy arch. No irises or lashes.
+- **Nose and cheeks:** round button nose, rosy nose tip and cheeks. Keep the tint soft on darker skin.
+- **Hair and mustaches:** big sculpted clouds with smooth grooves, never strands.
+- **Mouths:** hidden by a mustache, a small dark-lined grin, or a wide D-shaped laugh.
+- **Finish:** soft-touch matte vinyl, no pores or fabric noise. Clothes are thick, simple shells with big buttons and bold color blocks.
+- **Stance:** feet apart or mid-hop, like a game token that just landed on its tile.
+- **As stickers:** the same proportions with a thick colored outline, flat cel color, round cheeks, white highlight crescents and slapstick poses.
+- **Stay original:** never a white mustache, top hat and tuxedo together, or anything else that reads as another game's mascot.
+- **Brocci keeps his own approved design.** The anatomy model is separate too.
+
+Working models: `concept/gyms/toy.js` (3D) and `concept/gyms/stickers.html` (2D).
 
 ## 6. 2D art, icons and interface
 - **Stickers and cards:** clean, slightly weighted ink outlines, cel-shaded color, soft airbrushed volume, action lines, sparkles, dramatic foreshortening.
