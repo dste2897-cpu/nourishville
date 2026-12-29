@@ -1,0 +1,2 @@
+/* after a workout: what it worked, in color */
+{const d0=VIEW.done;VIEW.done=()=>{const h=d0(),L=S.me.last||{};if(!L.ex?.length||L.unwell||!L.ex.some(x=>!x.t&&MUSC.of(x.n)))return h;const i=h.indexOf('<button class="go" data-gy="go:log">');return i<0?h:h.slice(0,i)+`<div class="box mg9"><h3>What you worked</h3>${MUSC.map({m:MUSC.plan(L.ex).m,by:'lv',small:1,say:MUSC.top(L.ex)})}<p class="s">Mostly ${MUSC.top(L.ex)}.</p><button data-gy="go:muscles">See my muscle map</button></div>`+h.slice(i)}}

@@ -27,9 +27,11 @@ This sets up a private test for you and a few friends. Allow about 30 minutes.
 
 The app is at the `onrender.com` address at the top of the page. Your owner page is the same address with `/owner` on the end. The owner sign-in is only for that page: to play, join with a different email and your invite code.
 
-## Part 2: connect the AI
+## Part 2: connect the AI (optional, costs money)
 
-The Coach and the photo estimates are switched off until you do this. Everything else works.
+**You can skip this.** Typed meals, photos, barcodes and food search are all free and work without it. Photos and typed meals are read on each person's own device.
+
+This adds one button, **Estimate the whole plate with AI**, which guesses every food and amount in a photo for about 2 to 4 cents each. The Coach would use it too, but the Coach is still set to "coming soon".
 
 1. Create an account at [platform.claude.com](https://platform.claude.com), add a small amount of credit and set a monthly spending limit.
 2. Create a key, and save it in Render's **Environment** page as `ANTHROPIC_API_KEY`. The app restarts and is away for a minute or so.

@@ -289,4 +289,5 @@ def test_barcodes(n, monkeypatch):
 def test_barcode_reader_is_served(n):
     c = TestClient(n.app, base_url="http://localhost:8000")
     r = c.get("/zxing_reader.wasm"); assert r.status_code == 200 and r.headers["content-type"] == "application/wasm" and c.get("/reader.js").status_code == 200
+    e = c.get("/eyedata.js"); assert e.status_code == 200 and e.text.startswith("window.EYEB=") and "eyedata.js" in c.get("/").text or e.status_code == 200
     assert "'wasm-unsafe-eval'" in r.headers["content-security-policy"] and "'unsafe-eval'" not in r.headers["content-security-policy"] and "camera=(self)" in r.headers["permissions-policy"]

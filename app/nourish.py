@@ -820,7 +820,7 @@ async def icon(r):
 
 JS = "text/javascript"
 app = Starlette(lifespan=lifespan, routes=[Route("/", home), Route("/door", door), Route("/owner", owner_page), Route("/art.js", big(GAME / "art.js", JS)), Route("/three.min.js", big(GAME / "three.min.js", JS)), Route("/usda.js", big(GAME / "usda.js", JS)),
-                                           Route("/reader.js", big(GAME / "reader.js", JS)), Route("/zxing_reader.wasm", big(GAME / "zxing_reader.wasm", "application/wasm")), Route("/live.js", big(HERE / "live.js", JS)), Route("/sw.js", lambda r: FileResponse(HERE / "sw.js", media_type=JS, headers={"cache-control": "no-cache"})), Route("/icon.png", icon),
+                                           Route("/reader.js", big(GAME / "reader.js", JS)), Route("/eyedata.js", big(GAME / "eyedata.js", JS)), Route("/zxing_reader.wasm", big(GAME / "zxing_reader.wasm", "application/wasm")), Route("/live.js", big(HERE / "live.js", JS)), Route("/sw.js", lambda r: FileResponse(HERE / "sw.js", media_type=JS, headers={"cache-control": "no-cache"})), Route("/icon.png", icon),
                                            Route("/app.webmanifest", lambda r: Response(MANIFEST, media_type="application/manifest+json")), Route("/api/{name}", api, methods=["POST"])])
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", urlsplit(URL).hostname])
 app.add_middleware(GZipMiddleware, minimum_size=2000, compresslevel=5)

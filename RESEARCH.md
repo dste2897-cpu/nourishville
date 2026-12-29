@@ -54,3 +54,16 @@ A [study of hypersensitivity](https://pubmed.ncbi.nlm.nih.gov/40393341/) found f
 - Emergency messages always show.
 
 This is comfort, not treatment. Nobody with sensory sensitivity has tested it yet.
+
+## Muscle map
+Checked: [how Fitbod explains its recovery map](https://help.fitbod.me/hc/en-us/articles/360006269014-Muscle-Recovery). It shows a front and back body, a percentage for each muscle, days since the last workout and a count of fresh muscles. Our figure, colors, rules and words are our own.
+
+- **What counts:** 1 for the main muscle, a half for each helper. This way of counting had the strongest support in [a review of 67 studies](https://pubmed.ncbi.nlm.nih.gov/41343037/), which also found that each extra set helps less.
+- **Rest:** 2 days, or 3 after 6 sets or more in a day. This is our simple rule, not a measurement. In [one study of ten trained men](https://pubmed.ncbi.nlm.nih.gov/28965198/), sets taken to the limit slowed recovery up to 24 to 48 hours. [Beginners recovered more slowly](https://pubmed.ncbi.nlm.nih.gov/30722654/).
+- **Colors:** one color that gets darker, so it can be read without telling red from green. The list below the figure gives the same facts in words.
+- **Not counted:** walks, runs, yoga and anything without sets. The page says so. Which muscles each exercise uses is general gym knowledge; a trainer should check `app/muscle.js`.
+
+## Free meal logging
+- **Typed meals** are matched to the app's own food list on the device (`app/words.js`). Anything unsure is marked, and nothing is added until the person agrees.
+- **Photos** are read on the device by [Food-101 TinyNet-C](https://github.com/ep0urtou/food101-tinynet) (Apache-2.0). It knows 101 dishes. It can't judge amounts, so the person picks one.
+- **Our test:** of 100 photos of pizza, steak and sushi, it answered 89 and got 83 right. Of [1,000 everyday pictures](https://github.com/EliSchwartz/imagenet-sample-images), nearly all not food, it wrongly put a dish name on about 20 non-foods. The dish photos come from the same collection the model learned from, so real plates will be harder. So the app only suggests, and always asks.
