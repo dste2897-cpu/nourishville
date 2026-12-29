@@ -518,6 +518,29 @@ def crowd(db, u, b):
     return {"ex": {r["ex"]: round(r["r"], 1) for r in rows}}
 
 
+# ---------------------------------------------------------------- recipe ratings, which every member can see
+RECIPES = frozenset(re.findall(r'^\{"id":"([a-z]+)"', (HERE / "data.js").read_text(), re.M))
+SAID = ("tasty", "easy", "again", "value")  # ready-made words only, so there is never anything to moderate
+
+
+def ratings(db, u, b):
+    """Stars for the app's own recipes. Others see the average and how many people rated, never who. Zero stars takes a rating back."""
+    if b.get("op") == "put":
+        r, n, t = b.get("id"), b.get("n"), b.get("tags")
+        if not isinstance(r, str) or r not in RECIPES or type(n) is not int or not 0 <= n <= 5:
+            raise Problem("invalid", "That can't be rated.")
+        accounts.limit(db, f"rate:{u['id']}", 60, 60)
+        if n:
+            tags = " ".join(x for x in SAID if isinstance(t, list) and x in t)
+            db.run("INSERT INTO ratings VALUES(?,?,?,?,?) ON CONFLICT(user_id,rec) DO UPDATE SET n=excluded.n, tags=excluded.tags, at=excluded.at", u["id"], r, n, tags, time.time())
+        else:
+            db.run("DELETE FROM ratings WHERE user_id=? AND rec=?", u["id"], r)
+    say = ",".join(f"SUM(tags LIKE '%{x}%') {x}" for x in SAID)
+    rows = db.all(f"SELECT rec, AVG(1.0*n) a, COUNT(*) c, {say} FROM ratings GROUP BY rec")
+    return {"r": {r["rec"]: [round(r["a"], 1), r["c"], {x: r[x] for x in SAID if r[x]}] for r in rows},
+            "mine": {r["rec"]: [r["n"], r["tags"].split()] for r in db.all("SELECT rec,n,tags FROM ratings WHERE user_id=?", u["id"])}}
+
+
 # ---------------------------------------------------------------- reminders on their own phone
 def push(db, u, b):
     op = b.get("op")
@@ -556,7 +579,7 @@ def push(db, u, b):
 def remove(db, u):
     """Take a person and their log out. Nightly backups that hold them are gone within about two weeks."""
     with db.all_or_nothing():
-        for t in ("logs", "sessions", "devices", "resets", "name_reports", "learned", "friends", "cards", "feed", "phones"):
+        for t in ("logs", "sessions", "devices", "resets", "name_reports", "learned", "ratings", "friends", "cards", "feed", "phones"):
             db.run(f"DELETE FROM {t} WHERE user_id=?", u["id"])
         db.run("DELETE FROM name_reports WHERE by_id=?", u["id"])
         db.run("DELETE FROM friends WHERE other_id=?", u["id"])
@@ -650,6 +673,7 @@ def act(name, b, token, ip, device, uid):
         elif name == "report": out = report(db, u, b)
         elif name == "friends": out = friends(db, u, b)
         elif name == "learn": out = learn(db, u, b)
+        elif name == "ratings": out = ratings(db, u, b)
         elif name == "crowd": out = crowd(db, u, b)
         elif name == "push": out = push(db, u, b)
         elif name == "delete_account":

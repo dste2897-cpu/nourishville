@@ -111,3 +111,8 @@ Soft rounded 3D shapes, a low camera that follows your character, land that curv
 - `app/fest.js`: the 3D side: gym roof deck, lanterns, evening market, golden statue and festival, fireworks.
 - Own recipes are saved as `profile/rcp-…` and cookbook notes as `profile/cnote-…`, private to each person.
 - Town levels: 5 roof, 7 evening market (5 to 10 PM), 10 festival, 15 fireworks (after dark). All just for fun, no coins.
+
+## Recipes, shopping list and stars
+- `app/recipes.js`: recipe rows, servings, the shopping list (Menu, then **Shopping list**) and star ratings. `app/amount.js` resizes and adds up amounts.
+- Stars go to the server (`ratings` in `app/nourish.py`). Members see the average, the number of ratings and ready-made comments, never who rated. Only recipes someone cooked can be rated.
+- The little body beside each workout is `MUSC.fig` in `app/muscle.js`: dark red is what the workout is for, lighter is what helps, and a heart means cardio.

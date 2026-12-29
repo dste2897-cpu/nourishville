@@ -291,3 +291,15 @@ def test_barcode_reader_is_served(n):
     r = c.get("/zxing_reader.wasm"); assert r.status_code == 200 and r.headers["content-type"] == "application/wasm" and c.get("/reader.js").status_code == 200
     e = c.get("/eyedata.js"); assert e.status_code == 200 and e.text.startswith("window.EYEB=") and "eyedata.js" in c.get("/").text or e.status_code == 200
     assert "'wasm-unsafe-eval'" in r.headers["content-security-policy"] and "'unsafe-eval'" not in r.headers["content-security-policy"] and "camera=(self)" in r.headers["permissions-policy"]
+
+
+def test_recipe_stars_are_shared_without_names(n):
+    a, b = Person(n, "a@example.com"), Person(n, "b@example.com")
+    assert a.do("ratings", op="get").json() == {"r": {}, "mine": {}}
+    for bad in ({"id": "nope", "n": 5}, {"id": "oat", "n": 6}, {"id": "oat", "n": True}, {"id": "oat", "n": "5"}, {"id": ["oat"], "n": 5}, {}):
+        assert a.do("ratings", op="put", **bad).status_code == 409
+    a.do("ratings", op="put", id="oat", n=2, tags=["tasty"]); a.do("ratings", op="put", id="oat", n=5, tags=["easy", "<b>rude</b>", "tasty"])
+    got = b.do("ratings", op="put", id="oat", n=4, tags="easy").json()
+    assert got == {"r": {"oat": [4.5, 2, {"tasty": 1, "easy": 1}]}, "mine": {"oat": [4, []]}}  # one vote each, and never who
+    b.do("ratings", op="put", id="oat", n=0); assert b.do("ratings", op="get").json() == {"r": {"oat": [5.0, 1, {"tasty": 1, "easy": 1}]}, "mine": {}}
+    assert a.do("delete_account", password=PW).status_code == 200 and b.do("ratings", op="get").json()["r"] == {}

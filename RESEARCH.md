@@ -67,3 +67,19 @@ Checked: [how Fitbod explains its recovery map](https://help.fitbod.me/hc/en-us/
 - **Typed meals** are matched to the app's own food list on the device (`app/words.js`). Anything unsure is marked, and nothing is added until the person agrees.
 - **Photos** are read on the device by [Food-101 TinyNet-C](https://github.com/ep0urtou/food101-tinynet) (Apache-2.0). It knows 101 dishes. It can't judge amounts, so the person picks one.
 - **Our test:** of 100 photos of pizza, steak and sushi, it answered 89 and got 83 right. Of [1,000 everyday pictures](https://github.com/EliSchwartz/imagenet-sample-images), nearly all not food, it wrongly put a dish name on about 20 non-foods. The dish photos come from the same collection the model learned from, so real plates will be harder. So the app only suggests, and always asks.
+
+## Intent - Meal Planner (studied December 2026)
+From its public store pictures and customer reviews, as shown on https://mwm.ai/apps/intent-meal-planner/1488552222. The app itself was not opened.
+
+| What it does well | What we built, in our own design |
+|---|---|
+| Recipes in rows by kind of cooking | Rows such as Easy breakfasts, plus "Nearly ready in your kitchen" |
+| Amount first in the ingredient list, and servings you can change | The same order, with a − and + that resize every amount |
+| Grocery list sorted by aisle, with a circle to tick | Shopping list by aisle. Ticked food goes into the pantry |
+| Stars and a count on each recipe | Stars, a count and ready-made comments. Only for recipes you cooked, and never with a name |
+
+| What its customers complain about | What ours does |
+|---|---|
+| Recipe amounts that make no sense | Every resized amount of every recipe is checked by a test |
+| Numbers that change between identical days | The same recipe always has the same numbers per serving |
+| Surprise yearly charges | Nothing asks for a card |

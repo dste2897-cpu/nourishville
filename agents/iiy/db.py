@@ -37,6 +37,8 @@ CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS logs(user_id INTEGER, doc TEXT, item TEXT, u INTEGER, rev INTEGER, data TEXT, PRIMARY KEY(user_id, doc, item)) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS by_rev ON logs(user_id, rev);
 CREATE TABLE IF NOT EXISTS learned(user_id INTEGER, grp TEXT, ex TEXT, offered INTEGER, done INTEGER, PRIMARY KEY(user_id, grp, ex));
+CREATE TABLE IF NOT EXISTS ratings(user_id INTEGER, rec TEXT, n INTEGER, tags TEXT DEFAULT '', at REAL, PRIMARY KEY(user_id, rec));
+CREATE INDEX IF NOT EXISTS by_recipe ON ratings(rec);
 CREATE TABLE IF NOT EXISTS friends(user_id INTEGER, other_id INTEGER, state TEXT, at REAL, PRIMARY KEY(user_id, other_id));
 CREATE INDEX IF NOT EXISTS by_other ON friends(other_id);
 CREATE TABLE IF NOT EXISTS cards(user_id INTEGER PRIMARY KEY, code TEXT UNIQUE, shown INTEGER DEFAULT 0, data TEXT, at REAL);
