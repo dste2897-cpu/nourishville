@@ -50,7 +50,7 @@ function close(){if(!live9)return;const l=live9;live9=null;l.end();l.d.remove();
 /* once for each mark. It waits until a workout, a pop-up or a safety message is over */
 const top=n=>Math.max(0,...CORE.MARKS.map(m=>m[0]).filter(m=>m<=n));let hold=0;
 /* not in the middle of a workout, a walk across town, a pause, or after someone said they feel unwell */const free9=()=>!(live9||SFX.on||!own.F||own.example||!own.P.set.done||S.me?.sit||moving||own.P.hold||S.me?.last?.unwell&&view==='done');
-function check(){if(!free9())return;const v={r:0,s:0,top:0,...own.P.glow},r=top(own.F.rt.now),s=top(own.F.streak);if(r<v.r||s<v.s){own.write([['profile','glow',{v:{...v,r:Math.min(r,v.r),s:Math.min(s,v.s)}}]]);return}if(r<=v.r&&s<=v.s){hold=0;return}
+function check(){if(plain9()||!free9())return;const v={r:0,s:0,top:0,...own.P.glow},r=top(own.F.rt.now),s=top(own.F.streak);if(r<v.r||s<v.s){own.write([['profile','glow',{v:{...v,r:Math.min(r,v.r),s:Math.min(s,v.s)}}]]);return}if(r<=v.r&&s<=v.s){hold=0;return}
  if(food?.busy?.()){hold=0;return}if(++hold<(view==='done'&&!food?.on?6:3))return;hold=0;const kind=r>v.r&&r>=s?'r':s>v.s?'s':'r',n=kind==='r'?r:s,coins=n>v.top?CORE.MARKS.filter(m=>m[0]<=n&&m[0]>v.top).reduce((a,m)=>a+m[1],0):0;own.write([['profile','glow',{v:{r,s,top:Math.max(v.top,r,s)}}]]);play(n,{kind,coins})}
 setInterval(check,1000);
 return{play,close,check,free:free9,top,get on(){return live9?{n:live9.n,...live9.state?.()}:null}}})();

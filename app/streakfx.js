@@ -108,10 +108,10 @@ function play(n,o={}){GLOW.close();close();const id=o.scene||(o.lost?LOST[n%2]:w
 function close(){if(!now9)return;const l=now9;now9=null;l.end();l.d.remove();if(l.was?.isConnected)l.was.focus?.({preventScroll:true})}
 const S9={get me(){return S.me}};
 /* the still version, for reduced motion, no 3D, or when the shows are switched off: a small note that never blocks a tap */
-const note=(n,lost,best)=>{let e=document.querySelector('#brop');if(!e){e=document.createElement('div');e.id='brop';e.setAttribute('aria-hidden','true');document.body.append(e)}e.innerHTML=`<img src="${window.ART?.[lost?'b_sad':'b_cheer']||`art/b_${lost?'sad':'cheer'}.webp`}" alt=""><p><b>${lost?`Your ${n}-day flame went out. Your best is still ${Math.max(n,best||0)}.`:`${n} planned day${n===1?'':'s'} kept!`}</b></p>`;e.className='';void e.offsetWidth;e.className='on sk9';setTimeout(()=>e.className='',4400)};
+const note=(n,lost,best)=>{if(soft9)return;let e=document.querySelector('#brop');if(!e){e=document.createElement('div');e.id='brop';e.setAttribute('aria-hidden','true');document.body.append(e)}e.innerHTML=`<img src="${window.ART?.[lost?'b_sad':'b_cheer']||`art/b_${lost?'sad':'cheer'}.webp`}" alt=""><p><b>${lost?`Your ${n}-day flame went out. Your best is still ${Math.max(n,best||0)}.`:`${n} planned day${n===1?'':'s'} kept!`}</b></p>`;e.className='';void e.offsetWidth;e.className='on sk9';setTimeout(()=>e.className='',4400)};
 /* once a second: is there a new streak day to celebrate, or one that has ended? Each plays once, and waits until nobody is busy */
 let hold=0;const save=v=>own.write([['profile','fx',{v}]]);
-function check(){if(now9||!GLOW.free())return;const F=own.F,rt=F.rt,T0=own.TD,v=own.P.fx,act=!!F.today.active;
+function check(){if(plain9()||now9||!GLOW.free())return;const F=own.F,rt=F.rt,T0=own.TD,v=own.P.fx,act=!!F.today.active;
  if(!v||v.s==null){save({s:act?T0:'',r:rt.done?T0:'',ls:F.lost?.d||'',lr:rt.lost?.d||''});return}
  const ls=F.lost&&F.lost.d>(v.ls||'')?F.lost:null,lr=rt.lost&&rt.lost.d>(v.lr||'')?rt.lost:null,sd=act&&v.s!==T0,rd=rt.done&&v.r!==T0;if(!ls&&!lr&&!sd&&!rd){hold=0;return}
  if(food?.busy?.()){hold=0;return}if(++hold<(view==='done'&&!food?.on?6:2))return;hold=0;
