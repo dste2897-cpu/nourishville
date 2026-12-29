@@ -18,6 +18,7 @@ from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from starlette.routing import Route
+import scan_food
 from iiy import accounts, config as C, keeper, notify, runtime, safety, phone, vault
 from iiy.db import DB, turn
 
@@ -229,6 +230,14 @@ PLACES = {"town", "gym", "yoga", "dance", "lake", "beach", "hill", "court", "bik
 WORD = re.compile(r"[\w#:.\- ]{0,30}", re.A)
 RUDE = re.compile(r"fuck|shit|cunt|nigg|fag|bitch|whore|slut|rape|nazi|hitler|penis|vagina|porn|kike|retard", re.I)
 person_id = lambda uid: hashlib.sha256(f"{SALT}:{uid}".encode()).hexdigest()[:12]
+
+
+def barcode(db, u, b):
+    accounts.limit(db, f"scan:{u['id']}", 60, 10, "That's a lot of scans. Wait a few minutes and try again.")
+    try:
+        return scan_food.look_up(db, b.get("code"))
+    except scan_food.Down:
+        raise Problem("busy", "The food databases aren't answering right now. Try again in a minute, or copy the numbers from the label.")
 
 
 def tidy(v, depth=0):
@@ -635,6 +644,7 @@ def act(name, b, token, ip, device, uid):
                 out = {"coach": coach, "coach_more": coach_more, "meal": meal}[name](db, u, b)
             finally:
                 lock.release()
+        elif name == "barcode": out = barcode(db, u, b)
         elif name == "here": out = here(u, b)
         elif name == "wave": out = wave(u, b)
         elif name == "report": out = report(db, u, b)
@@ -656,9 +666,9 @@ def act(name, b, token, ip, device, uid):
 
 
 # ---------------------------------------------------------------- pages
-CSP = ("default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
+CSP = ("default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
        "connect-src 'self'; manifest-src 'self'; worker-src 'self'; img-src 'self' data: blob:; media-src blob: data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
-SLOW, PULSE = anyio.CapacityLimiter(12), anyio.CapacityLimiter(2)
+SLOW, PULSE, SCANS = anyio.CapacityLimiter(12), anyio.CapacityLimiter(2), anyio.CapacityLimiter(6)
 safe = lambda o: json.dumps(o, ensure_ascii=False).replace("<", "\\u003c")
 
 
@@ -693,7 +703,7 @@ async def api(request):
         if not isinstance(b, dict):
             raise ValueError("Send an object")
         out, new, device, bye = await anyio.to_thread.run_sync(act, name, b, request.cookies.get(COOKIE), address(request), request.cookies.get(DEVICE), request.headers.get("x-nv-user"),
-                                                               limiter=SLOW if name in ("coach", "coach_more", "meal") else None)
+                                                               limiter=SLOW if name in ("coach", "coach_more", "meal") else SCANS if name == "barcode" else None)
         return cookies(JSONResponse(out), new, device, bye)
     except Problem as e:
         return JSONResponse({"error": str(e), "code": e.code}, 401 if e.code == "signed_out" else 409)
@@ -740,7 +750,7 @@ class Headers:
     async def __call__(self, scope, receive, send):
         async def out(m):
             if m["type"] == "http.response.start":
-                h = [("content-security-policy", CSP), ("x-content-type-options", "nosniff"), ("referrer-policy", "no-referrer"), ("permissions-policy", "geolocation=(self), microphone=()")]
+                h = [("content-security-policy", CSP), ("x-content-type-options", "nosniff"), ("referrer-policy", "no-referrer"), ("permissions-policy", "geolocation=(self), camera=(self), microphone=()")]
                 if not any(k.lower() == b"cache-control" for k, _ in m["headers"]):
                     h.append(("cache-control", "no-store"))
                 if HTTPS:
@@ -810,7 +820,7 @@ async def icon(r):
 
 JS = "text/javascript"
 app = Starlette(lifespan=lifespan, routes=[Route("/", home), Route("/door", door), Route("/owner", owner_page), Route("/art.js", big(GAME / "art.js", JS)), Route("/three.min.js", big(GAME / "three.min.js", JS)), Route("/usda.js", big(GAME / "usda.js", JS)),
-                                           Route("/live.js", big(HERE / "live.js", JS)), Route("/sw.js", lambda r: FileResponse(HERE / "sw.js", media_type=JS, headers={"cache-control": "no-cache"})), Route("/icon.png", icon),
+                                           Route("/reader.js", big(GAME / "reader.js", JS)), Route("/zxing_reader.wasm", big(GAME / "zxing_reader.wasm", "application/wasm")), Route("/live.js", big(HERE / "live.js", JS)), Route("/sw.js", lambda r: FileResponse(HERE / "sw.js", media_type=JS, headers={"cache-control": "no-cache"})), Route("/icon.png", icon),
                                            Route("/app.webmanifest", lambda r: Response(MANIFEST, media_type="application/manifest+json")), Route("/api/{name}", api, methods=["POST"])])
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", urlsplit(URL).hostname])
 app.add_middleware(GZipMiddleware, minimum_size=2000, compresslevel=5)

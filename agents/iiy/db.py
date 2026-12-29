@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS cards(user_id INTEGER PRIMARY KEY, code TEXT UNIQUE, 
 CREATE TABLE IF NOT EXISTS feed(id INTEGER PRIMARY KEY, user_id INTEGER, from_id INTEGER, kind TEXT, data TEXT, at REAL);
 CREATE INDEX IF NOT EXISTS by_feed ON feed(user_id, id);
 CREATE TABLE IF NOT EXISTS name_reports(user_id INTEGER, by_id INTEGER, name TEXT, at REAL, PRIMARY KEY(user_id, by_id));
+CREATE TABLE IF NOT EXISTS barcodes(code TEXT PRIMARY KEY, data TEXT, at REAL);
 CREATE TABLE IF NOT EXISTS devices(token TEXT PRIMARY KEY, user_id INTEGER, at REAL);
 CREATE INDEX IF NOT EXISTS by_talk ON messages(client_id, id);
 CREATE INDEX IF NOT EXISTS by_coins ON coins(client_id, date);

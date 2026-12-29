@@ -38,7 +38,7 @@ async function sync(){clearTimeout(soon);soon=setTimeout(sync,document.hidden?6e
  try{const c=card(),j=JSON.stringify(c);if(j!==lastCard){await ONLINE.call('friends',{op:'put',card:c});lastCard=j}const r=await ONLINE.call('friends',{op:'get',live:sh().w?now():null},9000),top=D.feed[0]?.id||since||seenId(),first=!got,as=D.asks.length;D=r;got=true;err='';since=r.feed[0]?.id||0;if(!first){alertNew(r.feed.filter(x=>x.id>top));if(r.asks.length>as)note(`${r.asks.at(-1).name} wants to be friends.`)}else if(unread())note(`${unread()} new from your friends.`);redraw()}
  catch(e){if(e.code==='off'){lastCard=''}else err=e.message}finally{busy=false}}
 const redraw=()=>{food?.frdraw?.()};
-const note=m=>{if(soft9||plain9()||typeof stopping!=='undefined'&&stopping||$('#dlg [role=alert]'))return;food?.on?food.note(m):say(m)};
+const note=m=>{if(cq9('p')||plain9()||typeof stopping!=='undefined'&&stopping||$('#dlg [role=alert]'))return;food?.on?food.note(m):say(m)};
 const what=x=>({gym:`${x.name} started a workout${x.x.what?`: ${x.x.what}`:''}.`,done:`${x.name} finished ${x.x.m?`${x.x.m} minutes${x.x.what?` of ${x.x.what.toLowerCase()}`:''}`:'a workout'}.`,pr:x.x.lift?`${x.name} set a personal best: ${x.x.lift.n}, ${setT(x.x.lift)}.`:`${x.name} set a personal best.`,water:`${x.name} had some water.`,goal:`${x.name} reached their water goal.`,food:`${x.name} logged a meal.`,say:`${x.name}: ${SAY[x.x.m]||'Hello!'}`,yes:`You and ${x.name} are friends now.`}[x.k]||'');
 const heard=x=>!mute().includes(x.k==='goal'?'water':x.k),feed=()=>D.feed.filter(heard);
 function alertNew(L){L=L.filter(heard);if(!L.length)return;note(L.length===1?what(L[0]):`${L.length} new from your friends. ${what(L[0])}`)}

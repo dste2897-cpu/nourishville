@@ -229,3 +229,64 @@ def test_friends_from_town_and_leaving(n):
     b.do("report", id=p["id"]); fr(b, "say", id=fr(b).json()["friends"][0]["id"], m=1)
     b.do("delete_account", password=PW); assert fr(a).json()["friends"] == [] and fr(a).json()["feed"] == []
     db = n.DB(n.PATH); assert not db.all("SELECT * FROM friends") and len(db.all("SELECT * FROM cards")) == 1; db.con.close()
+
+
+def scan_web(calls, off=None, usda=None):
+    def web(url, agent):
+        calls.append((url, agent))
+        r = off if "openfoodfacts" in url else usda
+        if isinstance(r, Exception):
+            raise r
+        return r or ((404, {"status": 0}, "") if "openfoodfacts" in url else (200, {"foods": []}, ""))
+    return web
+
+
+def off_food(k, p, c, f, **kw):
+    return 200, {"status": 1, "product": {"product_name": "Bar", "brands": "Acme", "product_type": "food", "categories_tags": [], "nutriments": {"energy-kcal_100g": k, "proteins_100g": p, "carbohydrates_100g": c, "fat_100g": f}, **kw}}, ""
+
+
+def usda_food(code, k, p, c, f, g=40):
+    return 200, {"foods": [{"gtinUpc": code.zfill(14), "description": "ACME BAR", "brandName": "ACME'S", "servingSize": g, "servingSizeUnit": "g", "householdServingFullText": "1 bar", "publishedDate": "2025-01-01",
+                            "foodNutrients": [{"nutrientId": i, "value": v} for i, v in ((1008, k), (1003, p), (1005, c), (1004, f))]}]}, ""
+
+
+def test_barcodes(n, monkeypatch):
+    a, sf, calls = Person(n, "a@example.com"), n.scan_food, []
+    monkeypatch.setattr(sf, "_busy", {}); sf._asked.clear()
+    use = lambda **k: monkeypatch.setattr(sf, "fetch", scan_web(calls, **k))
+    ask = lambda c: a.do("barcode", code=c)
+    codes = [sf.tidy(b + next(d for d in "0123456789" if sf.digits_ok(b + d))) for b in (f"016000{i:05d}" for i in range(12))]
+    # both agree: the maker's serving is used, and nothing about the person is sent
+    use(off=off_food(500, 10, 50, 28.9), usda=usda_food(codes[0], 495, 10, 50, 28))
+    r = ask(codes[0]).json()
+    assert r["sure"] == "two" and r["k"] == 198 and r["s"] == "1 bar (40 g)" and r["b"] == "Acme's"
+    assert not any("example.com" in u + g or "nourish" in (u + g).lower() for u, g in calls)
+    k = len(calls); assert ask(codes[0]).json() == r and len(calls) == k  # remembered
+    # they disagree: both are shown
+    use(off=off_food(250, 5, 25, 14.4), usda=usda_food(codes[1], 500, 10, 50, 29))
+    r = ask(codes[1]).json(); assert r["sure"] == "differ" and r["k"] == 200 and r["other"]["k"] == 250 and r["other"]["whole"] is False
+    # impossible numbers are dropped, never repaired
+    use(off=off_food(2100, 10, 50, 29)); assert ask(codes[2]).json()["sure"] == "none"
+    use(off=off_food(60, 10, 50, 29), usda=usda_food(codes[3], 500, 10, 50, 29)); assert ask(codes[3]).json()["sure"] == "one"
+    # serving and per-100 numbers that disagree: the serving isn't trusted
+    f = off_food(500, 10, 50, 29, serving_size="1 bar (40 g)", serving_quantity=40); f[1]["product"]["nutriments"]["energy-kcal_serving"] = 500
+    use(off=f); r = ask(codes[4]).json(); assert r["whole"] is False and r["s"] == "100 g" and r["k"] == 500
+    # not food
+    use(off=(302, None, "https://world.openbeautyfacts.org/x")); assert ask(codes[5]).json()["found"] == "not_food"
+    use(off=off_food(350, 20, 40, 12, categories_tags=["en:dog-food"])); assert ask(codes[6]).json()["found"] == "not_food"
+    k = len(calls); assert ask("9780143127550").json()["found"] == "book" and len(calls) == k
+    # one can't answer: only what the other knows, and never "not found"
+    use(off=sf.Down("x")); assert ask(codes[7]).status_code == 409
+    use(off=sf.Down("x"), usda=usda_food(codes[7], 500, 10, 50, 29)); r = ask(codes[7]).json(); assert r["sure"] == "one" and r["half"]
+    use(); assert ask(codes[8]).json()["found"] == "no"
+    for bad in ("016000275280", "abc", "", None, "../../x", "٠١٦٠٠٠٢٧٥٢٨٧", 5):
+        assert ask(bad).status_code == 400, bad
+    assert a.c.post("/api/barcode", json={"code": codes[0]}).status_code == 401
+    use(off=sf.Down("429")); ask(codes[9]); k = len(calls); ask(codes[10])
+    assert sum("openfoodfacts" in u for u, _ in calls[k:]) == 0  # told "too many": it rests for a minute
+
+
+def test_barcode_reader_is_served(n):
+    c = TestClient(n.app, base_url="http://localhost:8000")
+    r = c.get("/zxing_reader.wasm"); assert r.status_code == 200 and r.headers["content-type"] == "application/wasm" and c.get("/reader.js").status_code == 200
+    assert "'wasm-unsafe-eval'" in r.headers["content-security-policy"] and "'unsafe-eval'" not in r.headers["content-security-policy"] and "camera=(self)" in r.headers["permissions-policy"]

@@ -24,5 +24,21 @@ def create(**k):
     return NS(stop_reason="end_turn", content=[B(type="text", text="Logged it: " + last[0]["content"])], usage=u)
 
 
+def pretend_web(url, agent):
+    """The two food databases, for barcodes used in tests."""
+    off = "openfoodfacts" in url
+    n = dict(k=(379, 366), p=(4.5, 4.2), c=(88, 87), f=(.8, .8))
+    if "0016000275287" in url:
+        if off:
+            return 200, {"status": 1, "product": {"product_name": "Oat <b>Rings</b>", "brands": "Testy", "product_type": "food", "categories_tags": ["en:breakfast-cereals"], "serving_size": "1 g", "serving_quantity": 1, "allergens_tags": ["en:milk"],
+                                                  "nutriments": {"energy-kcal_100g": 379, "proteins_100g": 4.5, "carbohydrates_100g": 88, "fat_100g": .8, "energy-kcal_serving": 3.8}}}, ""
+        return 200, {"foods": [{"gtinUpc": "00016000275287", "description": "OAT RINGS", "brandName": "TESTY", "servingSize": 37, "servingSizeUnit": "g", "householdServingFullText": "1 cup", "publishedDate": "2025-01-01",
+                                "foodNutrients": [{"nutrientId": i, "value": v} for i, v in ((1008, 366), (1003, 4.2), (1005, 87), (1004, .8))]}]}, ""
+    if "3600550964707" in url and off:
+        return 302, None, "https://world.openbeautyfacts.org/x"
+    return (404, {"status": 0}, "") if off else (200, {"foods": []}, "")
+
+
+nourish.scan_food.fetch = pretend_web
 nourish._api = NS(beta=NS(messages=NS(create=create)))
 uvicorn.run(nourish.app, host="127.0.0.1", port=int(sys.argv[1]), log_level="warning")

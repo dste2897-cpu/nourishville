@@ -36,6 +36,11 @@ The Coach and the photo estimates are switched off until you do this. Everything
 
 The app stops the AI at 50 cents per person per day and $25 a day for everyone. Those are its own estimates, so keep the spending limit on too. Anthropic can keep what is sent to the AI for up to 30 days, so tell the lawyer.
 
+## Barcode scanning (works already, a free key makes it better)
+Scanning works without any setup. It checks two food databases. The second one, run by the US government, allows only a few lookups an hour without a key.
+1. Get a free key at https://fdc.nal.usda.gov/api-key-signup.html. It arrives by email.
+2. Save it in Render's **Environment** page as `FDC_KEY`.
+
 ## Part 3: optional, but do it before real clients
 
 **Email, for password resets and address checks.** With any email-sending service, save `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `MAIL_FROM`. Until then, make reset links on your owner page and pass them on yourself.
