@@ -29,7 +29,7 @@ Five tabs: **Town**, **Train**, **Log meal**, **Progress** and **Menu**. Everyth
 From week 2 to week 6 the app asks before it changes the routine, because the plan works by being kept. After that it can be refreshed. **Train just for today** is there for anyone without a routine.
 
 ## Exercise videos
-**Train**, then **Exercise videos**. Every exercise in the gym has one, and there is a play button beside each exercise in the routine and the gym. They are our own 3D trainer, drawn live by the app (`app/trainer.js` holds the movements, `app/howto.js` the body, equipment and written steps), so there is nothing to license and no outside site. A qualified trainer should check the movements and wording before clients rely on them.
+**Train**, then **Exercise videos**. Every exercise in the gym has one, and there is a play button beside each exercise in the routine and the gym. They are our own 3D trainer, drawn live by the app (`app/trainer.js` holds the movements, `app/anatomy.js` the anatomy model, `app/howto.js` the equipment and written steps), so there is nothing to license and no outside site. The trainer is an anatomy model: whole muscles light up in three shades, dark red for the ones that work most. `MUSCLES.md` lists the studies behind the colors, and `app/works.js` is the table to change if a trainer disagrees. The muscle map uses the same table. A qualified trainer should check the movements and wording before clients rely on them.
 
 `ALGORITHM.md` explains how the plan is chosen. The other people in the rooms, and how full the rooms are, are made up by the computer for now.
 
