@@ -76,7 +76,7 @@ const oldDone=VIEW.done;VIEW.done=()=>{const h=oldDone(),L=S.me.last||{};if(!L.w
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fr]');if(!b)return;const[k,v]=b.dataset.fr.split(/:(.*)/);
  if(k==='rback')back();else if(k==='rprev')step(-1);else if(k==='rnext')step(1);
  else if(k==='rwave'){const p=who;back();if(p){p.wave=last+2;pop(p,'Hey!',2.4)}if(you)you.wave=last+2}
- else if(k==='radd'){if(!on9()){say('First turn on friends: open the Lunchbox in town, then Friends.');return}b.disabled=true;send('ask',{id:who.real.id}).then(r=>say(r.message),x=>say(x.message)).then(()=>view==='who'&&draw())}
+ else if(k==='radd'){if(!on9()){say('First turn on friends: open the Menu, then Friends.');return}b.disabled=true;send('ask',{id:who.real.id}).then(r=>say(r.message),x=>say(x.message)).then(()=>view==='who'&&draw())}
  else if(k==='rsay'){$('#card').innerHTML=`<h2>Send to ${esc(who.name)}</h2><div class="sy9">${SAY.map((s,i)=>`<button data-fr="rs:${i}">${esc(s)}</button>`).join('')}</div><button data-fr="rwho">Back</button>`}
  else if(k==='rwho')draw('who');else if(k==='rs'){send('say',{id:who.real.id,m:+v}).then(()=>say(`Sent to ${who.name}.`),x=>say(x.message));back()}else k==='dream'&&food?.dream?.()});
 /* tapping a tag opens the card, in a workout too. Yours opens your own */

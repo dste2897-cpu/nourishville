@@ -17,24 +17,31 @@ Made a mistake? Tap **Undo**, or tap the meal to change or delete it. Missed a d
 ## Getting started
 New people answer about five minutes of quick questions. Their answers make a weekly plan, and only the places they chose appear on their map. Change it later in **Settings**, under **My plan and my town**.
 
+## Finding your way around
+Five tabs: **Town**, **Train**, **Log meal**, **Progress** and **Menu**. Everything that isn't on a tab is in the **Menu**, sorted into groups, with a search box. The Lunchbox is gone, and the Shop and Profile moved into the Menu.
+
 ## Training in the gym
-1. Tap **Gym**, then **Start workout**.
-2. Choose what you're hitting, such as push, legs or an Arnold split day.
-3. Say how you feel. Sore areas are worked around.
-4. Check the plan, press **Start**, and the timer begins after 3, 2, 1.
-5. Tap once after each set. At the end, say if it was too easy or too hard, and the next plan adjusts.
+1. People who choose the gym at sign-up build their week there. It becomes **My routine**.
+2. Tap **Gym**, then **Start workout**. Today's workout is already chosen.
+3. Say how you feel. Sore areas are worked around, for that day only.
+4. Press **Start**, and the timer begins after 3, 2, 1. Tap once after each set.
+
+From week 2 to week 6 the app asks before it changes the routine, because the plan works by being kept. After that it can be refreshed. **Train just for today** is there for anyone without a routine.
+
+## Exercise videos
+**Train**, then **Exercise videos**. Every exercise in the gym has one, and there is a play button beside each exercise in the routine and the gym. They are our own 3D trainer, drawn live by the app (`app/trainer.js` holds the movements, `app/howto.js` the body, equipment and written steps), so there is nothing to license and no outside site. A qualified trainer should check the movements and wording before clients rely on them.
 
 `ALGORITHM.md` explains how the plan is chosen. The other people in the rooms, and how full the rooms are, are made up by the computer for now.
 
 ## Levels and friends
 - **Fitness level:** Newbie, Rookie, Regular, Solid, Athlete, Legend. A steady week is moving 10 minutes on any 2 days, and steady weeks raise the level. Doing more in a week adds nothing, and the level never goes down. The character's arms and shoulders fill out as it rises.
 - **Cards:** tap anyone's name in a workout room to see what they are training, for how long, and their numbers beside yours. Tap **You** to see your own card.
-- **Friends:** open the **Lunchbox**, then **Friends**. It is off until someone turns it on, and both people must say yes. Each person chooses what friends see. What they ate, calories, weight, sleep and health answers are never sent.
+- **Friends:** open the **Menu**, then **Friends**. It is off until someone turns it on, and both people must say yes. Each person chooses what friends see. What they ate, calories, weight, sleep and health answers are never sent.
 - **Messages** are ready-made, so nobody can type at anyone. Friends can be removed, blocked or reported.
 - On the demo page, friends are practice characters. Real friends need the online version.
 
 ## My routine, reminders and the celebration
-- **My routine:** open **Quests**, then **My routine**, and pick your workout days, like Monday to Saturday. A planned day counts after 10 minutes of movement. Miss one and this streak starts again. At least one day a week stays for rest, and breaks or "I don't feel right" pause it safely. The older daily-log streak still forgives one missed day a week.
+- **My routine:** open **Train**, then **My routine**, or pick just your workout days under **Quests**, like Monday to Saturday. A planned day counts after 10 minutes of movement. Miss one and this streak starts again. At least one day a week stays for rest, and breaks or "I don't feel right" pause it safely. The older daily-log streak still forgives one missed day a week.
 - **Countdown:** on a planned day, a timer appears when 6 hours are left. Brocci panics at 3 hours and is sad in the last hour.
 - **On the phone:** when the app is online, **Phone reminders** sends one message at 3 hours left and one at 1 hour left. An iPhone needs the app added to its Home Screen first. A timer that ticks on the lock screen needs a real iPhone or Android app.
 - **The transformation:** at 10, 25, 50, 100, 200 and 365 days, the character powers up, turns gold and floats. It plays once for each, with bonus coins, and can be watched again under **My routine**. With reduced motion on, it is a still picture.

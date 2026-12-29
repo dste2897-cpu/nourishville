@@ -14,13 +14,13 @@ const TPL=[['start','Just starting','2 days. Full body, with plenty of rest',()=
 /* saved text can come from a backup file, so check every part of it */
 const num=(v,a,b,d)=>{v=Math.round(+v);return v>=a&&v<=b?v:d},txt=(v,n)=>String(v??'').slice(0,n);
 const cleanDay=d=>{if(!d||!at(d.w))return null;const E=GY.EQ||[];return{t:txt(d.t,30)||at(d.w)[2],w:d.w,m:num(d.m,5,120,30),ex:(Array.isArray(d.ex)?d.ex:[]).filter(q=>E.some(e=>e.id===q?.e&&e.x.includes(q.n))).slice(0,12).map(q=>({e:q.e,n:q.n,s:num(q.s,1,8,3),r:num(q.r,1,60,10)})),st:(Array.isArray(d.st)?d.st:[]).filter(s=>ST[d.w]?.includes(s))}};
-let raw,val=null;const get=()=>{const v=own.P?.prog;if(v!==raw){raw=v;val=v&&Array.isArray(v.week)?{name:txt(v.name,40)||'My program',week:DOW.map((_,i)=>cleanDay(v.week[i]))}:null}return val};
+let raw,val=null;const get=()=>{const v=own.P?.prog;if(v!==raw){raw=v;val=v&&Array.isArray(v.week)?{name:txt(v.name,40)||'My routine',since:/^\d{4}-\d\d-\d\d$/.test(v.since)?v.since:null,week:DOW.map((_,i)=>cleanDay(v.week[i]))}:null}return val};
 const dow=()=>(C.noon(own.TD).getDay()+6)%7,mon=()=>C.add(own.TD,-dow());
 /* a day of the program is done when a workout from this week carries its number */
 const done=i=>{const m=mon();for(let k=0;k<7;k++)if(own.F.S[C.add(m,k)]?.moves.some(v=>v.pg===i))return true;return false};
 const today=()=>{const p=get(),i=dow();return p?.week[i]?{i,d:p.week[i],done:done(i)}:null};
 const list=w=>{const p=get(),n=dow();if(!p)return[];return p.week.map((d,i)=>d&&(!w||d.w===w)?{i,d,done:done(i),now:i===n}:null).filter(Boolean).sort((a,b)=>(b.now-a.now)||(a.done-b.done)||a.i-b.i)};
-const save=p=>[['profile','prog',{v:p}]];
+const save=p=>[['profile','prog',{v:{...p,since:p.since||own.TD}}]];/* which week of the same routine this is */const weekN=()=>{const s=get()?.since;return s?Math.max(1,Math.floor(C.gap(s,own.TD)/7)+1):0};
 const sum=d=>d.w==='gym'?(d.ex.length?`${d.ex.length} ${d.ex.length===1?'exercise':'exercises'}`:'No exercises yet'):`${d.m} min`;
 const line=q=>GY.EQ.find(e=>e.id===q.e).u==='t'?`${q.n}, ${q.r} min`:`${q.n}, ${q.s} × ${q.r}`;
 /* turn the Coach's written plan into a program. Only exercises the app knows can be tracked */
@@ -28,6 +28,6 @@ const fromCoach=t=>{const L=(t?.days||[]).slice(0,6),on=[[],[0],[0,3],[0,2,4],[0
  L.forEach((d,j)=>{const all=(d.title+' '+d.exercises.join(' ')).toLowerCase(),ex=[];for(const s of d.exercises){const l=s.toLowerCase(),h=N.find(n=>l.includes(n[1].toLowerCase()))||N.find(n=>l.replace(/-/g,' ').includes(n[1].toLowerCase().replace(/-/g,' ')));if(!h){lost++;continue}if(ex.some(q=>q.n===h[1]))continue;const a=l.match(/(\d+)\s*(?:x|×|sets? of)\s*(\d+)/),m=l.match(/(\d+)\s*min/);ex.push(h[2]==='t'?x(h[0],h[1],1,num(m?.[1],1,60,10)):x(h[0],h[1],num(a?.[1],1,8,3),num(a?.[2],1,60,10)))}
   const w=ex.length?'gym':/yoga|stretch|mobility/.test(all)?'yoga':/danc/.test(all)?'dance':/swim/.test(all)?'beach':/hik/.test(all)?'hill':/cycl|bike|ride/.test(all)?'bike':/run|jog/.test(all)?'run':/walk/.test(all)?'walk':'gym';if(w!=='gym')lost-=d.exercises.length;week[on[j]]={t:txt(d.title,30),w,m:num(d.minutes,5,120,30),ex,st:[]}});
  return{p:{name:'My Coach\'s plan',week},lost:Math.max(0,lost)}};
-return{DOW,W,ST,TPL,at,get,today,list,done,dow,save,sum,line,fromCoach,cleanDay,
+return{DOW,W,ST,TPL,at,get,weekN,today,list,done,dow,save,sum,line,fromCoach,cleanDay,
  /* what the timer says while a timed workout runs */
  step(st,k){const i=Math.max(0,Math.min(st.length-1,Math.floor(k*st.length)));return`Now: ${st[i]}.${st[i+1]?` Next: ${st[i+1]}.`:' Last one.'}`}}})();

@@ -1,0 +1,7 @@
+/* The trainer's body. node --test tests/trainer.test.js */
+const test=require('node:test'),A=require('node:assert'),fs=require('fs'),P=require('path').join(__dirname,'..'),T=new Function(fs.readFileSync(P+'/trainer.js','utf8')+';return TR9')();
+const each=f=>{for(const n of T.names){const d=T.D[n],L=T.len(d);for(let i=0;i<48;i++)f(n,T.solve(T.at(d,i/48*L).p),i)}};
+test('every exercise in the gym has a video',()=>{const s=fs.readFileSync(P+'/gym.js','utf8'),N=new Set([...s.matchAll(/^\['[a-z]+','[^']+','[^']+','[^']+','[^']*',\[([^\]]+)\]/gm)].flatMap(x=>x[1].split(',').map(y=>y.trim().slice(1,-1))));A.ok(N.size>80);for(const n of N)A.ok(T.D[n],'no video for '+n);for(const n of T.names)A.ok(N.has(n),'not in the gym: '+n)});
+test('hands and feet always reach where they should',()=>{const bad={};each((n,J)=>{for(const s of J.s){if(s.am>.012)bad[n+' arm']=Math.max(bad[n+' arm']||0,s.am);if(s.lm>.012)bad[n+' leg']=Math.max(bad[n+' leg']||0,s.lm)}});A.deepEqual(bad,{})});
+test('nothing goes through the floor',()=>{const bad={};each((n,J)=>{for(const s of J.s)for(const[k,p,r]of[['knee',s.kn,.035],['hand',s.hd,.03],['elbow',s.el,.02],['ankle',s.an,.05]])if(p[1]<r)bad[n+' '+k]=+p[1].toFixed(3);if(J.HD[1]<.1||J.P[1]<.1)bad[n+' body']=1});A.deepEqual(bad,{})});
+test('every video has words for each part',()=>{for(const n of T.names){const d=T.D[n],L=T.len(d);for(let i=0;i<20;i++)A.ok(d.w[T.at(d,i/20*L).w],n)}});

@@ -1,7 +1,7 @@
 /* ---------- Friends: who they are, the weekly board, lifts, and news. All of it is off until you turn it on ---------- */
 let frJ='',frX='';const frA=()=>FR.d.friends,frF=i=>frA().find(f=>f.id===i),ago9=s=>s<90?'just now':s<3600?`${Math.round(s/60)} min ago`:s<86400?`${Math.round(s/3600)}h ago`:`${Math.round(s/86400)}d ago`;
 const FRI='<circle cx="17" cy="17" r="8" fill="#ffc48a"/><path d="M4 42q0-15 13-15t13 15z" fill="#4fb0ee"/><circle cx="33" cy="20" r="7" fill="#c98d60"/><path d="M22 43q0-13 11-13t12 13z" fill="#e8735a"/>';
-APPS.splice(3,0,['s','friends','Friends',FRI]);SEC.friends='profile';
+APPS.splice(3,0,['s','friends','Friends',FRI]);SEC.friends='menu';
 const frSw=(k,l,d,on,a)=>`<button class="sw9" data-a="${a}:${k}" aria-pressed="${on}"><span class="g"><b>${l}</b>${d?`<span class="s">${d}</span>`:''}</span><i aria-hidden="true"></i></button>`;
 const frShare=()=>`<div class="gd sws">${FR.SHARE.map(x=>frSw(x[0],x[1],x[2],!!FR.sh()[x[0]],'frs')).join('')}</div>`;
 const frLine=f=>{if(f.on===false)return'Not sharing right now';const n=f.st?.now;if(n)return`<b class="gn">${esc(n.what)}</b> now, <span class="ck8" data-ck="${Date.now()-n.el*1000}" data-p="${n.p?n.el:''}">${FR.clk(n.el)}</span>`;return f.st?`${f.st.s} day streak`:'Shares only some things'};
