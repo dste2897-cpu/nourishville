@@ -65,7 +65,15 @@ function fold(profile,days,today){const WORD={beans:/bean|lentil|chickpea|hummus
  const fit={};for(const k in fp){let x=fp[k],l=1;while(x>=60+l*20){x-=60+l*20;l++}fit[k]={lv:l,have:x,need:60+l*20,all:fp[k]}}
  const rt=routine(S,profile.rou,today,[...(profile.breaks||[]),...(profile.hold?[{from:profile.hold,to:today}]:[])]);coins+=rt.total*PLAN+MARKS.reduce((n,[m,x])=>n+(Math.max(rt.best,st.best)>=m?x:0),0);
  const rk=rank(S,today),town=1+Math.floor(c.built/2),shields=led.filter(x=>x.w==='shield').length-st.used;
- return{S,c,b,coins:Math.max(0,coins-spent),owe:Math.max(0,spent-coins),earned:coins,spent,xpAll:xp,xp:r,lv,need:lvNeed(lv),streak:st.now,best:st.best,lost:st.lost,covered:st.covered,freeNow:st.freeNow,shields,own,tried,pets,fit,rank:rk,rt,shape:shape(S,+profile.cm||0,today),town,today:S[today]||day({d:today,items:{}})}}
+ return{S,c,b,coins:Math.max(0,coins-spent),owe:Math.max(0,spent-coins),earned:coins,spent,xpAll:xp,xp:r,lv,need:lvNeed(lv),streak:st.now,best:st.best,lost:st.lost,covered:st.covered,freeNow:st.freeNow,shields,own,tried,pets,fit,rank:rk,gym:gyms(S,today,profile.set?.unit==='kg'?'kg':'lb'),rt,shape:shape(S,+profile.cm||0,today),town,today:S[today]||day({d:today,items:{}})}}
+/* Gym levels. A star for a workout, and three for lifting more than you ever have on any lift. Stars only ever add up.
+ One workout star a day, one record prize a day, and the same lift pays once a week, so nobody is pushed to max out. The first time on a lift is the starting point. */
+const GYMS=[['Garage Gym',0],['Neighborhood Gym',10],['Rooftop Gym',25],['Beach Gym',50]],REC=3;
+function gyms(S,today,unit='lb'){const B={},rec=[],paid={},lim=add(today,1),mon=d=>add(d,-((noon(d).getDay()+6)%7));let n=0,days=0;
+ for(const d of Object.keys(S).filter(d=>d<=lim).sort()){if(S[d].moves.some(m=>+m.m>=10)){n++;days++}let hit=false;
+  for(const m of S[d].moves){const top={};for(const x of m.ex||[]){if(!x.n||x.t||/assist/i.test(x.n))continue;const t=String(x.w||'').match(/^\s*(\d+(?:\.\d+)?)\s*(kgs?|lbs?|pounds?|kilos?)?/i),u=x.u||(/k/i.test(t?.[2]||'')?'kg':t?.[2]?'lb':unit);for(const s of x.sets?.length?x.sets:[{r:+x.r||0,w:t?+t[1]:0}]){const w=+s.w||0,lb=u==='kg'?w*2.2046:w,k=x.n.trim().toLowerCase();if(w>0&&+s.r>0&&s.r<=200&&lb<=1500&&lb>(top[k]?.lb||0))top[k]={n:x.n.trim(),w,u,lb}}}
+   for(const k in top){const a=top[k],o=B[k];if(!o){B[k]=a;continue}if(a.lb<=o.lb+.9)continue;const wk=k+mon(d),st=hit||paid[wk]?0:REC;if(st){hit=true;paid[wk]=1;n+=st}rec.push({d,id:m.id,n:a.n,w:a.w,u:a.u,was:Math.round((o.u===a.u?o.w:a.u==='kg'?o.lb/2.2046:o.lb)*2)/2,st});B[k]=a}}}
+ let i=0;while(GYMS[i+1]&&n>=GYMS[i+1][1])i++;const nx=GYMS[i+1];return{n,i,name:GYMS[i][0],days,rec,lifts:Object.keys(B).length,from:GYMS[i][1],to:nx?nx[1]:null,next:nx?nx[0]:null,left:nx?nx[1]-n:0}}
 /* your fitness label. A week counts once you move for 10 minutes on two days, and more than two adds nothing, so only turning up week after week lifts it. It never goes down */
 const RANK=[['Newbie',0],['Rookie',2],['Regular',6],['Solid',12],['Athlete',26],['Legend',52]];
 function rank(S,today){const W={},mon=d=>add(d,-((noon(d).getDay()+6)%7)),now=mon(today);for(const d in S)if(d<=today&&S[d].moved>=10){const m=mon(d);W[m]=(W[m]||0)+1}const good=w=>(W[w]||0)>=2,weeks=Object.keys(W).filter(good).length;let i=0;while(RANK[i+1]&&weeks>=RANK[i+1][1])i++;let run=good(now)?1:0;for(let w=add(now,-7);good(w);w=add(w,-7))run++;const nx=RANK[i+1];return{i,n:RANK[i][0],weeks,run,days:Math.min(2,W[now]||0),next:nx?nx[0]:null,left:nx?nx[1]-weeks:0,from:RANK[i][1],to:nx?nx[1]:RANK[i][1]}}
@@ -85,5 +93,5 @@ function range(S,today,n){const L=[];for(let i=n-1;i>=0;i--){const d=add(today,-
 /* two copies of the same record: the newer version of each item wins, and nothing is lost */
 const newer=(a,b)=>!a?b:!b?a:(b.u||0)>(a.u||0)?b:a;
 function merge(a,b){if(!a)return b;if(!b)return a;const items={...a.items};for(const id in b.items||{})items[id]=newer(items[id],b.items[id]);return{...a,...b,items}}
-return{MARKS,PLAN,routine,shape,RANK,rank,points,PERK,PERKMAX,perks,sleepScore,pad,iso,noon,add,gap,day,fold,range,streaks,total,mealSum,sum,merge,newer,needs,cost,lvNeed,extras,mealXp,live,CAP,COIN,XPS,GROUPS,FOOD,TWN,LAND,NUT}})();
+return{GYMS,gyms,MARKS,PLAN,routine,shape,RANK,rank,points,PERK,PERKMAX,perks,sleepScore,pad,iso,noon,add,gap,day,fold,range,streaks,total,mealSum,sum,merge,newer,needs,cost,lvNeed,extras,mealXp,live,CAP,COIN,XPS,GROUPS,FOOD,TWN,LAND,NUT}})();
 if(typeof module!=='undefined')module.exports=CORE;

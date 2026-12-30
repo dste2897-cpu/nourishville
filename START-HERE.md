@@ -121,4 +121,6 @@ Soft rounded 3D shapes, a low camera that follows your character, land that curv
 `STYLE.md` is the look every new screen, asset and picture should follow.
 
 ## Points and levels
+**Gym levels:** a workout earns 1 star, and lifting more than ever on any lift earns 3 (once a day, and once a week for the same lift). 10, 25 and 50 stars open the Neighborhood, Rooftop and Beach gyms. The names and numbers are `GYMS` and `REC` in `app/core.js`; the scenes are in `app/jgym.js`.
+
 `ECONOMY.md` is an earlier points plan, now shelved.

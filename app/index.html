@@ -3,13 +3,13 @@
 <title>NourishVille</title>
 <meta name="claude:search" content="NourishVille, a private food, water and workout log that plays like a village-building game. Log meals by search, photo or description, log workouts with sets and weights, follow step-by-step recipes, and see weekly trends. Every healthy habit grows a small 3D village, from one hut to a grand town hall, keeps a forgiving streak, earns badges and grows pets. Walk into a 3D gym, yoga studio, dance hall or lake path, pick a free spot, choose equipment from a catalog and tick off each set. Character stats, your own pets and an AI coach.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&display=swap">
 <style>
 :root{color-scheme:light;--bg:#bfeaff;--card:#fffaf0;--deep:#ffffff;--ink:#5a4025;--soft:#7d6a4e;--tan:#ecd9ae;--peri:#7ddc62;--gold:#ffc93d;--panel:#fffaf0}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.4 Fredoka,ui-rounded,system-ui,sans-serif;overflow:hidden}
 #world,#world canvas{position:fixed;inset:0;width:100%;height:100%;display:block}canvas{touch-action:none;cursor:grab}
-#card{position:fixed;right:20px;top:calc(50% + 32px);transform:translateY(-50%);width:376px;max-height:calc(100% - 104px);overflow-y:auto;background:var(--card);border:4px solid var(--tan);border-radius:30px;padding:22px;display:flex;flex-direction:column;gap:14px;z-index:4;scrollbar-width:thin}
+.glb{display:flex;align-items:center;gap:12px;text-align:left}.glb>img{width:84px;height:100px;object-fit:contain;flex:none}.glb h3,.glb p{margin:0}.glb .st7{width:22px;height:22px;vertical-align:-5px}.sr7{font-size:19px}#card{position:fixed;right:20px;top:calc(50% + 32px);transform:translateY(-50%);width:376px;max-height:calc(100% - 104px);overflow-y:auto;background:var(--card);border:4px solid var(--tan);border-radius:30px;padding:22px;display:flex;flex-direction:column;gap:14px;z-index:4;scrollbar-width:thin}
 #card>*{flex:none}h1,h2,h3,p{margin:0}h2{font-size:32px;line-height:1.05;font-weight:600}h3{font-size:18px;font-weight:600}.s{font-size:15px;color:var(--soft)}
 #hud{position:fixed;inset:16px 20px auto;display:flex;gap:10px;align-items:center;z-index:3;pointer-events:none}#hud>*{pointer-events:auto}
 #hud h1{margin-right:auto;font-size:21px;font-weight:700;color:#fff3dc;padding:9px 20px;border-radius:12px;background:linear-gradient(#a56a38,#875126);box-shadow:inset 0 2px #c58a52,0 4px 0 #57321a}
@@ -96,7 +96,7 @@ const $=q=>document.querySelector(q),W=$('#world'),SYS9=matchMedia('(prefers-red
 await Promise.race([document.fonts.load('600 40px Fredoka').catch(()=>{}),new Promise(r=>setTimeout(r,1800))]);
 /* ---------- content ---------- */
 const PL=[
-{id:'gym',name:'Iron Kettle Gym',sign:'Iron Kettle',sub:'strength',wall:'#e8ddc9',roof:'#3b4257',awn:'#c4523c',door:'#2c3852',mode:'lift',text:'Weights, bands or just your body. Pick loads you could lift two more times.',go:'Start lifting',tips:['Breathe out as you push.','Rest a full minute between sets.','Stop a set while your form is still good.']},
+{id:'gym',get name(){return gymN9()},get sign(){return gymN9()},sub:'strength',wall:'#e8ddc9',roof:'#3b4257',awn:'#c4523c',door:'#2c3852',mode:'lift',text:'Weights, bands or just your body. Pick loads you could lift two more times.',go:'Start lifting',tips:['Breathe out as you push.','Rest a full minute between sets.','Stop a set while your form is still good.']},
 {id:'yoga',name:'Maple Yoga',sign:'Maple Yoga',sub:'stretch and breathe',wall:'#dfe3cf',roof:'#7a4a30',awn:'#5d8a62',door:'#8a5a35',mode:'yoga',text:'Slow moves on a warm wooden floor. Good after a hard day.',go:'Start stretching',tips:['Never stretch into sharp pain.','Long breath in, longer breath out.','Let your shoulders drop.']},
 {id:'dance',name:'Two Step Dance Hall',sign:'Two Step',sub:'dance hall',wall:'#e9cfd0',roof:'#5b3a5e',awn:'#7b62b8',door:'#40294a',mode:'dance',text:'Music on, no steps to learn. Anything that gets you warm counts.',go:'Start dancing',tips:['Land softly.','Small steps still count.','Grab some water.']},
 {id:'lake',name:'Lakeside Path',sign:'Lakeside',sub:'walk, jog or roll',wall:'#cfdfe4',roof:'#2f5a6b',awn:'#3f8fa3',door:'#24505f',mode:'walk',text:'An easy loop round the pond. Walk, jog or push a wheelchair. Every minute counts the same.',go:'Start walking',tips:['Keep it easy enough to talk.','Shoulders loose, look at the far bank.','Slow down for the last few minutes.']},
@@ -107,6 +107,8 @@ const PL=[
 {id:'court',wild:1,name:'Hoop Court',mode:'hoop',text:'For basketball, or any sport you play.',go:'Start playing',tips:['Bend your knees when you land.','Take a breather between games.','Grab some water.']},
 {id:'bike',wild:1,name:'Easy Rider',mode:'ride',text:'For bike rides, outside or on a stand.',go:'Start riding',tips:['Shoulders down, elbows soft.','Eyes on the road, not on your phone.','Spin easy for the last few minutes.']},
 {id:'pool',name:'The town pool',sign:'Town Pool',sub:'built by everyone',wall:'#d3e6ea',roof:'#3e6f9e',awn:'#3aa0b5',door:'#2b5878'}];
+/* the gym is named after your level */const gymN9=()=>own?.F?.gym?.name||'Garage Gym';
+const sc_drop9=r=>{you?.g.removeFromParent();r.g.removeFromParent();r.g.traverse(o=>o.geometry?.dispose());if(cur===r)cur=null};
 const place=id=>PL.find(p=>p.id===id);
 /* places where you go round and round, and places under the open sky */
 let bendK=null;const VG_BEND0=()=>{if(bendK)bendK.value=0};
@@ -213,7 +215,7 @@ function init(){R=new T.WebGLRenderer({antialias:true,alpha:DEMO});R.setPixelRat
  const size=()=>{R.setSize(innerWidth,innerHeight,false);dist=0};addEventListener('resize',size);size();stage('street');R.setAnimationLoop(frame)}
 function stage(id){at=id;street.visible=id==='street';for(const k in rooms)rooms[k].g.visible=false;tags.forEach(t=>t.e.remove());tags=[];dist=0;
  if(id==='street'){scene.background=new T.Color('#0d0e12');scene.fog=new T.Fog('#0d0e12',26,62);hemi.intensity=.85;hemi.groundColor.set('#4a3a40');sun.intensity=1.25;yaw=.34;cur=null;const f=built()>=GOAL();pool[0].visible=!f;pool[2].visible=f;return}
- if(!rooms[id])rooms[id]={g:BUILD[id](),folk:[],slots:[null,null,null]};
+ if(id==='gym'&&rooms.gym&&rooms.gym.lv9!==(own.F?.gym.i||0)){sc_drop9(rooms.gym);delete rooms.gym}if(!rooms[id])rooms[id]={g:BUILD[id](),folk:[],slots:[null,null,null],lv9:own?.F?.gym?.i||0};
  cur=rooms[id];cur.g.visible=true;cur.g.add(you.g);yaw=0;scene.fog=null;const out=!!OUTS[id];scene.background=new T.Color(out?'#bfe4ee':'#3a2415');if(out)scene.fog=new T.Fog('#cfe9e6',26,60);hemi.intensity=out?2.1:1.9;hemi.groundColor.set(out?'#8aa866':'#d79a62');sun.intensity=out?2.3:1.55;lamp.intensity=out?0:22;lamp.position.set(0,5.2,1);
 people();if(SPOT[id])tags.push({p:you,e:tagEl('span','You','tag me'),h:2.95});if(id==='home')furnish();put()}
 /* real neighbours who chose to be seen, matched to what the server says */
