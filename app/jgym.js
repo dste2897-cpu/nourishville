@@ -123,7 +123,7 @@ function stage(cv){let R9;try{R9=new T.WebGLRenderer({canvas:cv,antialias:true,a
  const o={turn(d){to=Math.max(-.35,Math.min(1.5,to+d));need=true},cheer(){hop=performance.now()/1000;need=true},
  set(lv,look){if(sk!==lv){sk=lv;if(sc9)drop(sc9);const g=new T.Group;SCENE[lv](g);sc9=bake(g,[]);P.sauna=g.steam?{steam:g.steam}:null;S.add(sc9)}
   const j=JSON.stringify(look);if(j!==mk){mk=j;if(me)drop(me);const g=new T.Group;toy(g,0,0,0,0,{...fromLook(look),pose:'wave'});me=bake(g,[]);me.position.set(1.55,.14,4.2);me.rotation.y=.42;S.add(me)}
-  top=[1,1.08,1.16,1.08][lv];ty=[1.7,2.5,.6,1.7][lv];need=true;R9.shadowMap.needsUpdate=true},
+  top=[1,1.08,1.3,1.08][lv];ty=[1.7,2.5,.6,1.7][lv];need=true;R9.shadowMap.needsUpdate=true},
  end(){if(dead)return;dead=true;if(sc9)drop(sc9);if(me)drop(me);env.dispose();sun.shadow.map?.dispose();free(own9,R9)}};
  const draw=now=>{const t=now/1000,still=calm;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;if(w!==W||h!==H){W=w;H=h;R9.setSize(w,h,false);cam.aspect=w/h;need=true}if(still&&!need)return;az+=(to-az)*(still?1:.14);if(Math.abs(to-az)<.002)az=to;
   const q=t-hop,up=!still&&q<1.1?Math.abs(Math.sin(q/1.1*PI*2))*.55:0;if(me){me.position.y=.14+up;me.scale.set(1,still?1:1+Math.sin(t*2.6)*.012,1);me.rotation.z=still?0:Math.sin(t*1.7)*.02}

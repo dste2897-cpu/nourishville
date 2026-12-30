@@ -121,7 +121,9 @@ Soft rounded 3D shapes, a low camera that follows your character, land that curv
 `STYLE.md` is the look every new screen, asset and picture should follow.
 
 ## Points and levels
-**Gym levels:** a workout earns 1 star, and lifting more than ever on any lift earns 3 (once a day, and once a week for the same lift). 10, 25 and 50 stars open the Neighborhood, Rooftop and Beach gyms. The names and numbers are `GYMS` and `REC` in `app/core.js`; the scenes are in `app/jgym.js`.
+**Gym levels:** a workout earns 1 star, and lifting more than ever on any lift earns 3 (once a day, and once a week for the same lift). 10, 25 and 50 stars open the Neighborhood, Rooftop and Beach gyms. The names and numbers are `GYMS` and `REC` in `app/core.js`; the scenes are in `app/jgym.js`. The winding map is in `app/gymlevel.js`, with its pictures in `app/art/gym1.webp` to `gym4.webp`.
+
+**Inside the gym:** `app/gymroom.js` holds the four rooms, the lights, Brocci's check-in desk and the daily boosts. Coin boosts are `BOOST` in `app/core.js`: 5, 6, 8 or 10 coins by gym level, only after a workout of 10 minutes or more, up to 5 days a week.
 
 **People:** everyone is a vinyl toy figure (`person` and `dress` in `app/chibi.js`). Brocci keeps his own body, marked `raw`, so changes to people never change him.
 

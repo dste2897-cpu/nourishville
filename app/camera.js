@@ -12,7 +12,7 @@ const chips=wide=>`<div class="cmr" role="group" aria-label="Camera angle">${MOD
 /* one camera position, sized so the character fills the free part of the screen */
 const at2=(p0,face,name,ph,far=0)=>{/* lying down, the body stretches back or forward from the feet, so look at its middle, or at the face for a close-up */
  const L=you.i?.rotation.x,flat=L<-1.2?-1:L>1.2?1:0,p=flat?{x:p0.x,z:p0.z+flat*(name==='close'?2:1.25)}:p0,s=flat?LIE[name]:SHOT[name],card=$('#card').getBoundingClientRect(),h=innerHeight,fh=ph?Math.max(150,card.top-40):h*.86,f=ph?.44:.4,side=ph?1:1;let d=s[3]*(1+far)*c.z*h/(2*Math.tan(f)*fh);const yw=face+s[0]*side+c.yaw+(calm||name==='room'?0:sin(last*.17)*.07);let pt=s[2];
- /* stay inside the walls */if(SPOTS2()[at]&&!OUTS[at]){const[xa,xb,za,zb]=GY.walls,ux=sin(yw)*Math.cos(pt),uz=Math.cos(yw)*Math.cos(pt),lim=Math.min(ux>0?(xb-p.x)/ux:ux<0?(xa-p.x)/ux:99,uz>0?(zb-p.z)/uz:uz<0?(za-p.z)/uz:99);if(d>lim){const k=Math.max(1.9,lim);pt=Math.min(.75,pt+(d-k)*.07);d=Math.max(k,Math.min(d,k/Math.cos(pt)*.98))}}
+ /* stay inside the walls */if(SPOTS2()[at]&&!OUTS[at]){const[xa,xb,za,zb]=GY.walls(),ux=sin(yw)*Math.cos(pt),uz=Math.cos(yw)*Math.cos(pt),lim=Math.min(ux>0?(xb-p.x)/ux:ux<0?(xa-p.x)/ux:99,uz>0?(zb-p.z)/uz:uz<0?(za-p.z)/uz:99);if(d>lim){const k=Math.max(1.9,lim);pt=Math.min(.75,pt+(d-k)*.07);d=Math.max(k,Math.min(d,k/Math.cos(pt)*.98))}}
  return[[p.x,s[1],p.z],0,0,pt,f,d,yw]};const SPOTS2=()=>GY.SPOTS;
 /* 0 to 1 with a small overshoot, for the move in at the end */
 const pop2=x=>{x=Math.max(0,Math.min(1,x));const q=x-1;return 1+2.2*q*q*q+1.2*q*q};
