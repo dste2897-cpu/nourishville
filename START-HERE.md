@@ -123,4 +123,6 @@ Soft rounded 3D shapes, a low camera that follows your character, land that curv
 ## Points and levels
 **Gym levels:** a workout earns 1 star, and lifting more than ever on any lift earns 3 (once a day, and once a week for the same lift). 10, 25 and 50 stars open the Neighborhood, Rooftop and Beach gyms. The names and numbers are `GYMS` and `REC` in `app/core.js`; the scenes are in `app/jgym.js`.
 
+**People:** everyone is a vinyl toy figure (`person` and `dress` in `app/chibi.js`). Brocci keeps his own body, marked `raw`, so changes to people never change him.
+
 `ECONOMY.md` is an earlier points plan, now shelved.
