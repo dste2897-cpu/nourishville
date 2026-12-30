@@ -16,7 +16,7 @@ def recolor(im,name='gold'):
     lo,hi=np.percentile(L[m],[2,98]);t=np.clip((L-lo)/max(.05,hi-lo),0,1)*.8+.08
     K=RAMP[name];xs=[k[0] for k in K];out=np.stack([np.interp(t,xs,[int(k[1][i:i+2],16) for k in K]) for i in(0,2,4)],-1)
     a[...,:3]=a[...,:3]*(1-w[...,None])+out*w[...,None];return Image.fromarray(a.clip(0,255).astype('uint8'),'RGBA')
-NAMES='b_cheer b_excited b_happy b_jump b_panic b_party b_sad b_sleepy b_trophy b_waving chef coach keeper pet_broccy planner sprout wink wink2'.split()
+NAMES='b_cheer b_eating b_excited b_happy b_jump b_panic b_party b_sad b_sleepy b_trophy b_waving chef coach keeper pet_broccy planner sprout wink wink2'.split()
 if __name__=='__main__':
     out=pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else ART;c=sys.argv[2] if len(sys.argv)>2 else 'gold'
     for n in NAMES:recolor(Image.open(ART/f'{n}.webp'),c).save(out/f'{n}.webp',quality=90,method=6)
