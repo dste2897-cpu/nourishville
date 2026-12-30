@@ -469,7 +469,8 @@ def friends(db, u, b):
         with db.all_or_nothing():
             db.run("DELETE FROM friends WHERE user_id=? AND other_id=?", me, to)
             db.run("DELETE FROM friends WHERE user_id=? AND other_id=? AND state!='block'", to, me)
-            db.run("DELETE FROM feed WHERE (user_id=? AND from_id=?) OR (user_id=? AND from_id=?)", me, to, to, me)
+            for t in ("feed", "raids"):
+                db.run(f"DELETE FROM {t} WHERE (user_id=? AND from_id=?) OR (user_id=? AND from_id=?)", me, to, to, me)
             if op == "block": link(db, me, to, "block")
         return {}
     if op == "say":
@@ -479,6 +480,57 @@ def friends(db, u, b):
         accounts.limit(db, f"say:{me}:{to}", 10, 60, "That's a lot of messages to one friend. Give them a little time.")
         tell(db, to, me, "say", {"m": m})
         return {}
+    raise Problem("invalid", "Unknown action")
+
+
+# ---------------------------------------------------------------- raids between friends who both turned them on
+RAIDS_A_DAY, RAIDS_TAKEN, AWAY = 3, 2, 36 * 3600
+
+
+def raid(db, u, b):
+    """A friendly game over the two gyms. Nobody is raided unless they turned it on, and never while resting, on a break or simply away.
+    The attack is only noted here. The other person's own app applies it once, when they next open their gym."""
+    op, me, now = str(b.get("op") or "get"), u["id"], time.time()
+    if op == "off":
+        with db.all_or_nothing():
+            db.run("DELETE FROM gyms WHERE user_id=?", me)
+            db.run("DELETE FROM raids WHERE user_id=?", me)
+        return {}
+    if op == "put":
+        t = b.get("t") if isinstance(b.get("t"), list) else []
+        data = {"g": max(1, whole(b.get("g"), 999)), "t": [whole(x, 6) for x in (t + [0] * 5)[:5]], "rk": whole(b.get("rk"), 99_999)}
+        # shields already spent on raids this device has not seen yet stay spent
+        used = db.one("SELECT COUNT(*) n FROM raids WHERE user_id=? AND id>? AND blocked=1", me, whole(b.get("seen"), 2**53))["n"]
+        db.run("INSERT INTO gyms VALUES(?,1,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET playing=1, shields=excluded.shields, safe=excluded.safe, data=excluded.data, at=excluded.at",
+               me, max(0, whole(b.get("sh"), 5) - used), int(b.get("safe") is True), json.dumps(data), now)
+        return {}
+    if not db.one("SELECT 1 x FROM gyms WHERE user_id=? AND playing=1", me):
+        raise Problem("off", "Turn on raids first.")
+    mine = {r["user_id"] for r in db.all("SELECT user_id FROM raids WHERE from_id=? AND at>?", me, now - 20 * 3600)}
+    if op == "get":
+        out = []
+        for i in tied(db, me):
+            g = db.one("SELECT * FROM gyms WHERE user_id=? AND playing=1", i)
+            if g:
+                out.append({"id": person_id(i), "name": card_of(db, i)["name"], **json.loads(g["data"]), "safe": bool(g["safe"]) or now - g["at"] > AWAY, "done": i in mine})
+        rows = db.all("SELECT id,from_id,kind,at FROM raids WHERE user_id=? AND id>? AND at>? ORDER BY id LIMIT 40", me, whole(b.get("seen"), 2**53), now - 14 * 86400)
+        return {"friends": out, "left": max(0, RAIDS_A_DAY - len(mine)), "hits": [{"id": r["id"], "k": r["kind"], "name": card_of(db, r["from_id"])["name"], "ago": round(now - r["at"])} for r in rows]}
+    if op == "hit":
+        kind, to = b.get("k"), known(db, u, b.get("id"))
+        if kind not in ("bump", "heist"): raise Problem("invalid", "Unknown raid.")
+        with turn("raids"):
+            if not to or to not in tied(db, me): raise Problem("none", "You can only raid friends.")
+            g = db.one("SELECT * FROM gyms WHERE user_id=? AND playing=1", to)
+            if not g: raise Problem("none", "They've turned raids off.")
+            if g["safe"] or now - g["at"] > AWAY: raise Problem("safe", "They're resting or away, so their gym is protected.")
+            if len(db.all("SELECT id FROM raids WHERE from_id=? AND at>?", me, now - 20 * 3600)) >= RAIDS_A_DAY: raise Problem("limit", "That's all your raids for today.")
+            if to in mine: raise Problem("limit", "You've already raided them today.")
+            if db.one("SELECT COUNT(*) n FROM raids WHERE user_id=? AND at>?", to, now - 20 * 3600)["n"] >= RAIDS_TAKEN: raise Problem("limit", "Their gym has had enough visitors today.")
+            stop = kind == "bump" and g["shields"] > 0
+            with db.all_or_nothing():
+                db.run("INSERT INTO raids(user_id,from_id,kind,blocked,at) VALUES(?,?,?,?,?)", to, me, kind, int(stop), now)
+                if stop: db.run("UPDATE gyms SET shields=shields-1 WHERE user_id=?", to)
+        return {"blocked": stop}
     raise Problem("invalid", "Unknown action")
 
 
@@ -579,11 +631,12 @@ def push(db, u, b):
 def remove(db, u):
     """Take a person and their log out. Nightly backups that hold them are gone within about two weeks."""
     with db.all_or_nothing():
-        for t in ("logs", "sessions", "devices", "resets", "name_reports", "learned", "ratings", "friends", "cards", "feed", "phones"):
+        for t in ("logs", "sessions", "devices", "resets", "name_reports", "learned", "ratings", "friends", "cards", "feed", "phones", "gyms", "raids"):
             db.run(f"DELETE FROM {t} WHERE user_id=?", u["id"])
         db.run("DELETE FROM name_reports WHERE by_id=?", u["id"])
         db.run("DELETE FROM friends WHERE other_id=?", u["id"])
         db.run("DELETE FROM feed WHERE from_id=?", u["id"])
+        db.run("DELETE FROM raids WHERE from_id=?", u["id"])
         db.run("DELETE FROM outbox WHERE address=?", u["email"])
         db.run("DELETE FROM clients WHERE id=? AND start_date IS NULL", u["client_id"])
         db.run("DELETE FROM users WHERE id=?", u["id"])
@@ -672,6 +725,7 @@ def act(name, b, token, ip, device, uid):
         elif name == "wave": out = wave(u, b)
         elif name == "report": out = report(db, u, b)
         elif name == "friends": out = friends(db, u, b)
+        elif name == "raid": out = raid(db, u, b)
         elif name == "learn": out = learn(db, u, b)
         elif name == "ratings": out = ratings(db, u, b)
         elif name == "crowd": out = crowd(db, u, b)

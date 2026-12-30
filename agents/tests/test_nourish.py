@@ -222,6 +222,26 @@ def test_friend_cards_are_cleaned_and_blocking_holds(n):
     assert fr(a, "say", id=bid, m=0).status_code == 409
 
 
+def rd(p, op="get", **k): return p.do("raid", op=op, **k)
+def test_raids_need_both_people_and_leave_resting_ones_alone(n):
+    a, b, c = pals(n, "Ana", "Ben", "Cy"); fr(a, "ask", code=b.code); fr(b, "answer", id=fr(b).json()["asks"][0]["id"], yes=True); bid = fr(a).json()["friends"][0]["id"]
+    assert rd(a).status_code == 409 and rd(a, "hit", id=bid, k="bump").status_code == 409
+    rd(a, "put", g=1, t=[1, 1, 0, 0, 0], rk=3, sh=3); rd(c, "put", g=1, t=[1], rk=2, sh=0)
+    assert rd(a).json()["friends"] == [] and rd(a, "hit", id=bid, k="bump").status_code == 409, "a friend who has it off is never raided, and a stranger is never listed"
+    rd(b, "put", g=1, t=[2, 9, "x"], rk=1e9, sh=1, safe=True); f = rd(a).json()["friends"][0]; assert f["safe"] and f["t"] == [2, 6, 0, 0, 0]
+    assert rd(a, "hit", id=bid, k="bump").json()["code"] == "safe"
+    rd(b, "put", g=1, t=[2], rk=3, sh=1); assert rd(a, "hit", id=bid, k="nuke").status_code == 409
+    assert rd(a, "hit", id=bid, k="bump").json() == {"blocked": True} and rd(a, "hit", id=bid, k="heist").json()["code"] == "limit"
+    h = rd(b).json()["hits"]; assert [(x["k"], x["name"]) for x in h] == [("bump", "Ana")] and rd(b, seen=h[0]["id"]).json()["hits"] == []
+    db = n.DB(n.PATH); me = db.one("SELECT user_id FROM raids")["user_id"]
+    rd(b, "put", g=1, t=[2], rk=3, sh=1, seen=0); assert db.one("SELECT shields s FROM gyms WHERE user_id=?", me)["s"] == 0, "a device that has not seen the raid can't win its shield back"
+    db.run("UPDATE raids SET at=at-90000"); db.run("UPDATE gyms SET at=at-200000 WHERE user_id=?", me); assert rd(a, "hit", id=bid, k="bump").json()["code"] == "safe", "away counts as resting"
+    rd(b, "put", g=1, t=[2], rk=3, sh=0, seen=9); assert rd(a, "hit", id=bid, k="bump").json() == {"blocked": False}
+    rd(b, "off"); assert rd(a).json()["friends"] == [] and not db.all("SELECT * FROM raids"); rd(b, "put", g=1, t=[2], sh=0); db.run("DELETE FROM raids"); rd(a, "hit", id=bid, k="heist")
+    fr(a, "drop", id=bid); assert not db.all("SELECT * FROM raids") and rd(a).json()["friends"] == []
+    b.do("delete_account", password=PW); assert not db.all("SELECT * FROM gyms WHERE user_id=?", me); db.con.close()
+
+
 def test_friends_from_town_and_leaving(n):
     a, b = pals(n, "Ana", "Ben"); a.do("here", show=True, place="gym", name="Ana", st={"r": 3, "h": 40, "now": {"what": "Legs", "el": 60}}); p = b.do("here").json()["people"][0]
     assert p["st"]["r"] == 3 and p["st"]["now"]["what"] == "Legs"

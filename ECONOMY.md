@@ -1,6 +1,6 @@
 # NourishVille points, levels and rewards
 
-The owner's progression system (December 2026), mapped to this app. **Planned, not built.** Numbers come from `concept/economy/sim.py`; run it again after changing any of them.
+The owner's progression system (December 2026), mapped to this app. **Gym 1, the Garage Gym, is built** (`app/journey.js` rules, `app/journeypage.js` screen, `app/jgym.js` 3D, `raid()` in `app/nourish.py`). Gyms 2 to 10, the Golden Vault and their stickers are planned: raise `MADE` in `journey.js` as each one is drawn. Where this page and `journey.js` differ, `journey.js` is right: people start with 60 Energy, a crew run uses 5, and the crew sizes open at rank 25 (2x), 50 (5x), 100 (10x) and 300 (20x). Planning numbers come from `concept/economy/sim.py`; run it again after changing any of them.
 
 ## The pieces
 | Piece | In the app | Grows huge? |
@@ -40,7 +40,8 @@ The cap limits only the free refill. Energy earned from habits is always kept.
 | 10 | Daily treat |
 | 15 | Collection book |
 | 25, 50, 150, 300, 500 | Bigger Energy cap, faster refill |
-| 50 | 2x and 5x crew multiplier |
+| 25 | 2x crew multiplier |
+| 50 | 5x crew multiplier |
 | 100 | Permanent 2x payout, 10x multiplier |
 | 200 | Fourth shield |
 | 300 | 20x multiplier |
@@ -52,9 +53,9 @@ Multipliers spend stored Energy faster for the same return each. They never mult
 ## Events
 Three days, 35 steps, 230 points in all; 1 Energy spent = 1 point. Small steps cost 3 to 6 points and every fifth costs 10 to 17 with a big prize. Three normal days give about 290, so the last prize is reachable at around 80% of a routine. Events and chests together return about 15% of Energy spent.
 
-## Shields and rivals: owner to decide
+## Shields and rivals: decided, friends only
 - **As written:** without a shield, inactivity or a rival damages a pillar and takes 1 rank until repaired; rivals can take unspent Bricks.
-- **Recommended:** a neglected pillar gets dusty and the next healthy habit cleans it, with no rank lost. Raids and heists run only between friends who both switch them on. Rest, sick and hurt days always protect everyone.
+- **Built:** a neglected pillar gets dusty and the next healthy habit cleans it, with no rank lost. Raids and heists run only between friends who both switch them on. Rest, sick and hurt days always protect everyone.
 
 ## Always true
 - No exercise, video, food log or safety feature is ever locked behind rank, Energy or Bricks.
