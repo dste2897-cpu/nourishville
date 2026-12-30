@@ -1,6 +1,13 @@
 /* Joins the game to its own server (nourish.py). It offers the game the same things a Claude page does: a place to keep the log, who you are, and the AI. */
-window.ONLINE=(()=>{
-const me=JSON.parse(document.querySelector('#nv').textContent),H=location.hash;if(/^#(reset|confirm)-/.test(H)){location.replace('/door'+H)}
+const NV9=JSON.parse(document.querySelector('#nv').textContent);
+/* no account yet. They can try it first, and everything stays on this device until they save it */
+if(NV9.guest)(()=>{const K='nourishville-v2';let had=false,trying=true;try{had=!!localStorage.getItem(K);trying=!!localStorage.getItem('nv-guest')}catch(e){}
+/* a member who was signed out has their own log here, so they sign in. It is never shown to a visitor */
+if(/^#(reset|confirm)-/.test(location.hash)||had&&!trying){document.documentElement.style.visibility='hidden';location.replace('/door'+(had&&!trying?'':location.hash));throw Error('Going to the sign-in page')}
+try{localStorage.setItem('nv-guest','1')}catch(e){}
+window.GUEST9={invite:NV9.invite,async join(b){let r;try{r=await fetch('/api/signup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)})}catch(e){throw Error("The app can't reach the internet right now.")}const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Something went wrong. Try again.');try{localStorage.removeItem('nv-guest')}catch(e){}return j}}})();
+else{window.ONLINE=(()=>{
+const me=NV9,H=location.hash;try{localStorage.removeItem('nv-guest')}catch(e){}if(/^#(reset|confirm)-/.test(H)){location.replace('/door'+H)}
 const err=(code,m)=>Object.assign(Error(m||code),{code});let out=false;
 /* signed out, or someone else signed in here: nothing more is sent, and what was typed stays on this device until they sign in again */
 const bar=()=>{if(out)return;out=true;const d=document.createElement('div');d.setAttribute('role','alert');d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99;max-width:460px;margin:auto;padding:14px 18px;border-radius:18px;background:#fffaf0;color:#5a4025;border:3px solid #ffc93d;font:500 17px/1.4 Fredoka,system-ui,sans-serif;box-shadow:0 8px 24px #0004';d.innerHTML='You\'ve been signed out. Anything new is kept on this device until you sign in again. <a href="/door" style="color:#1f6b2a;font-weight:700;display:inline-block;padding:12px 0">Sign in</a>';document.body.append(d)};
@@ -21,4 +28,4 @@ return{me,call,get out(){return out},
  async coach(chat,care,tools,day){let r=await call('coach',{chat,care,day},9e4);while(r.calls){const results={};for(const c of r.calls){const t=tools.find(t=>t.name===c.name);results[c.id]=t?await t.execute(c.input):{refused:'No such tool'}}r=await call('coach_more',{turn:r.turn,results},9e4)}return r},
  async leave(path='logout',b){await window.ONLINE.bye?.();await call(path,b);out=true;location.replace('/door#bye')},
  use:async n=>({db,user:{id:async()=>me.id},sample:me.ai?sample:null})[n]??null}})();
-window.claude={use:ONLINE.use};
+window.claude={use:ONLINE.use}}

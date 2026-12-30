@@ -41,7 +41,8 @@ def owner(n):
 
 def test_the_door(n):
     c = TestClient(n.app, base_url="http://localhost:8000", follow_redirects=False)
-    assert c.get("/").headers["location"] == "/door" and c.get("/owner").headers["location"] == "/door"
+    v = c.get("/"); assert v.status_code == 200 and '"guest": true' in v.text and "@" not in v.text.split('id="nv"')[1].split("</script>")[0] and not v.cookies  # a visitor may try it
+    assert c.get("/owner").headers["location"] == "/door" and c.post("/api/log", json={}).status_code == 401
     assert c.get("/door").status_code == 200 and c.get("/healthz").text == "ok"
     go = lambda **k: c.post("/api/signup", json={"email": "a@example.com", "password": PW, "invite": "maple", "adult": True, **k})
     assert "invite" in go(invite="no").json()["error"] and "adults" in go(adult=False).json()["error"] and "10 characters" in go(password="short").json()["error"]

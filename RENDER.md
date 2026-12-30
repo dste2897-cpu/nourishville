@@ -17,7 +17,7 @@ This sets up a private test for you and a few friends. Allow about 30 minutes.
    | Name | What to type |
    |---|---|
    | `OWNER_EMAIL` | The email you will use for your owner page |
-   | `IIY_INVITE` | A code you make up. Nobody can join without it |
+   | `IIY_INVITE` | A code you make up. Nobody can make an account without it. Anyone with the address can try the welcome first, and that stays on their own device |
    | `IIY_TZ` | Your time zone, such as `America/New_York`, `America/Chicago`, `America/Denver` or `America/Los_Angeles` |
 
 4. Check the list shows one web service on the $7 plan and one 1 GB disk. Press **Deploy Blueprint**.

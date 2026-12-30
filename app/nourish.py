@@ -743,14 +743,18 @@ def session(token):
         db.con.close()
 
 
+def game(me):
+    return PAGE[0] + f'<script id="nv" type="application/json">{safe(me)}</script>\n<script src="/live.js?{MARK}"></script>\n' + PAGE[1]
+
+
 async def home(request):
     u = await anyio.to_thread.run_sync(session, request.cookies.get(COOKIE))
-    if not u:
-        return RedirectResponse("/door", 303)
+    if not u:  # a visitor can try it first. Nothing of theirs reaches the server until they make an account
+        return HTMLResponse(game({"guest": True, "invite": bool(INVITE)}))
     if u["role"] == "owner":
         return RedirectResponse("/owner", 303)
     me = {"id": str(u["id"]), "email": u["email"], "verified": bool(u["verified"]) or not notify.mail_on(), "ai": bool(os.environ.get("ANTHROPIC_API_KEY"))}
-    return HTMLResponse(PAGE[0] + f'<script id="nv" type="application/json">{safe(me)}</script>\n<script src="/live.js?{MARK}"></script>\n' + PAGE[1])
+    return HTMLResponse(game(me))
 
 
 async def door(request):
