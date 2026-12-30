@@ -1,4 +1,4 @@
-"""Cuts Brocci out of the owner's own artwork (sheet.jpg and mascot.jpg) into app/art. Run: python3 cut.py"""
+"""Cuts Brocci out of the owner's own artwork (sheet.jpg and mascot.jpg) into app/art. Run: python3 cut.py, then python3 overalls.py, which turns his purple overalls gold"""
 import cv2,numpy as np,pathlib
 H=pathlib.Path(__file__).parent;A=H.parent.parent/'app'/'art'
 def cut(im,box,up,name,size,drop=(),nose=None,holes=(),floor=None,pad=6,keep=0,post=None):

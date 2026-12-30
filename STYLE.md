@@ -53,4 +53,4 @@ Working models: `concept/gyms/toy.js` (3D) and `concept/gyms/stickers.html` (2D)
 
 ---
 
-**Owner decision, December 2026:** purple is not part of the color scheme. Screens use green, cream, gold and warm brown, with coral, teal and sky blue for buildings. Brocci keeps his purple overalls, and purple clothes and furniture stay as choices.
+**Owner decision, December 2026:** purple is not part of the color scheme. Screens use green, cream, gold and warm brown, with coral, teal and sky blue for buildings. Brocci wears golden overalls (`concept/brocci/overalls.py`). Purple clothes and furniture stay as choices.
