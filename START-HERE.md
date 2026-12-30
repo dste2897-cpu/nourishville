@@ -121,4 +121,4 @@ Soft rounded 3D shapes, a low camera that follows your character, land that curv
 `STYLE.md` is the look every new screen, asset and picture should follow.
 
 ## Points and levels
-`ECONOMY.md` is the points, levels and rewards system. Gym 1 of 10 is built; open **Train**, then **My gym**.
+`ECONOMY.md` is an earlier points plan, now shelved.
