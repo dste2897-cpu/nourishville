@@ -2,11 +2,11 @@
    until you check in, then goes for a steam. Once a day he gives one boost. The coin rule is in core.js. ---------- */
 const RM9=[
 {hw:10,h:7.4,wall:'#ffd9a0',low:'#e8803f',beam:'#4f6fc9',ceil:'#ffeccb',mat:'#4d5a86',run:'#e2503a',desk:'#3f6fc9',lamp:'#ffe2a0',lit:1},
-{hw:11.6,h:8.1,wall:'#b9f0e6',low:'#19a294',beam:'#7b4fd0',ceil:'#eefcf8',mat:'#3f5f8f',run:'#7b4fd0',desk:'#7b4fd0',lamp:'#fff0c0',lit:1.07},
-{hw:13.2,h:9.2,wall:'#cfc0ff',low:'#6b4fd6',beam:'#ffb92e',ceil:'#efe9ff',mat:'#40358f',run:'#ff9f1c',desk:'#ff9f1c',lamp:'#bfeaff',lit:1.13},
+{hw:11.6,h:8.1,wall:'#b9f0e6',low:'#19a294',beam:'#d9803a',ceil:'#eefcf8',mat:'#3f5f8f',run:'#ff8a3c',desk:'#e8663c',lamp:'#fff0c0',lit:1.07},
+{hw:13.2,h:9.2,wall:'#cfe8fb',low:'#2f86c9',beam:'#ffb92e',ceil:'#eef7ff',mat:'#2a5f93',run:'#ff9f1c',desk:'#ff9f1c',lamp:'#bfeaff',lit:1.13},
 {hw:14.8,h:9.8,wall:'#fff0c4',low:'#25b5cf',beam:'#c98a4a',ceil:'#ffe6ae',mat:'#1f8fa8',run:'#ff6f61',desk:'#1fa6c9',lamp:'#ffd98a',lit:1.2}],
 rm9=()=>RM9[own.F?.gym.i||0]||RM9[0],DK={x:-3.3,z:7.35},
-flr9=i=>i===1?floorTex():tex(512,512,(c)=>{const u=128,P=[['#e9d9c4','#dfcdb6'],0,['#8b7cf0','#7c6be6'],['#ffe1a8','#f8d392']][i];for(let x=0;x<4;x++)for(let y=0;y<4;y++){c.fillStyle=P[i===3?(y+(x>1))%2:(x+y)%2];c.fillRect(x*u,y*u,u,u);if(i===3){c.fillStyle='#c98a4a55';c.fillRect(x*u,y*u+u-5,u,5);if((x+y)%3===0)c.fillRect(x*u,y*u,5,u)}else if(i===2){c.fillStyle='#ffffff22';c.beginPath();c.moveTo(x*u,y*u+u);c.lineTo(x*u+u*.5,y*u);c.lineTo(x*u+u*.8,y*u);c.lineTo(x*u+u*.3,y*u+u);c.fill();c.strokeStyle='#c9bfff';c.lineWidth=4;c.strokeRect(x*u,y*u,u,u)}else{c.strokeStyle='#c9b49a';c.lineWidth=4;c.strokeRect(x*u,y*u,u,u)}}},[5,6]);
+flr9=i=>i===1?floorTex():tex(512,512,(c)=>{const u=128,P=[['#e9d9c4','#dfcdb6'],0,['#a6d4f3','#93c8ee'],['#ffe1a8','#f8d392']][i];for(let x=0;x<4;x++)for(let y=0;y<4;y++){c.fillStyle=P[i===3?(y+(x>1))%2:(x+y)%2];c.fillRect(x*u,y*u,u,u);if(i===3){c.fillStyle='#c98a4a55';c.fillRect(x*u,y*u+u-5,u,5);if((x+y)%3===0)c.fillRect(x*u,y*u,5,u)}else if(i===2){c.fillStyle='#ffffff22';c.beginPath();c.moveTo(x*u,y*u+u);c.lineTo(x*u+u*.5,y*u);c.lineTo(x*u+u*.8,y*u);c.lineTo(x*u+u*.3,y*u+u);c.fill();c.strokeStyle='#e6f4ff';c.lineWidth=4;c.strokeRect(x*u,y*u,u,u)}else{c.strokeStyle='#c9b49a';c.lineWidth=4;c.strokeRect(x*u,y*u,u,u)}}},[5,6]);
 let pool9=null;const poolM=()=>pool9??=new T.MeshBasicMaterial({map:tex(128,128,c=>{const q=c.createRadialGradient(64,64,4,64,64,64);q.addColorStop(0,'#fff3c8');q.addColorStop(1,'#000');c.fillStyle=q;c.fillRect(0,0,128,128)}),transparent:true,opacity:.3,blending:T.AdditiveBlending,depthWrite:false});
 const lamp9=(g,i,x,y,z,L)=>{const top=L.h-y,gl=glow(L.lamp);cyl(g,.03,.03,top,'#5a4332',x,y+top/2,z,6);
  if(i===0){cyl(g,.14,.62,.4,'#3f6fc9',x,y,z,24);ball(g,.24,gl,x,y-.2,z)}
@@ -15,8 +15,8 @@ const lamp9=(g,i,x,y,z,L)=>{const top=L.h-y,gl=glow(L.lamp);cyl(g,.03,.03,top,'#
  else{ball(g,.46,gl,x,y,z,1,1.15,1);for(const q of[-.34,0,.34]){const t=add(g,new T.TorusGeometry(Math.sqrt(.23-q*q*.6),.03,8,24),'#e8803f',x,y+q,z,false);t.rotation.x=PI/2}}
  const p=add(g,new T.CircleGeometry(2.7,28),poolM(),x,.09,z,false);p.rotation.x=-PI/2;p.renderOrder=1};
 const desk9=(g,i,L)=>{const v=new T.Group();v.position.set(DK.x,0,DK.z);g.add(v);const W=i>1?3.1:2.7,gold='#ffb92e';soft(v,W,1.02,.95,L.desk,0,.56,0,.16);soft(v,W+.3,.16,1.2,'#fff6e2',0,1.13,.02,.07);soft(v,W+.16,.16,1.06,i?gold:'#fff6e2',0,.1,0,.06);for(const s of i?[-1,1]:[])cyl(v,.09,.09,.9,gold,s*(W/2-.12),.58,.5,12);
- pic(v,W*.66,.52,words(420,130,'#fff6e2','#2b1a66',[['CHECK IN',84,.53]]),0,.62,.52);
- /* a bell, a tablet and rolled towels on the counter */ball(v,.13,gold,W*.36,1.24,.28,1,.75,1);ball(v,.035,'#fff6e2',W*.36,1.36,.28);const tb=box(v,.52,.36,.04,'#2b1a66',-W*.28,1.37,.2);tb.rotation.x=-.4;const ts=add(v,new T.PlaneGeometry(.45,.29),glow('#8fe6ff'),-W*.28,1.378,.224,false);ts.rotation.x=-.4;for(let k=0;k<3;k++){const r=cyl(v,.11,.11,.42,['#ff8fb0','#8fe0c8','#ffe08a'][k],W*.06+(k-1)*.24,1.3+(k===1?.17:0),-.18,14);r.rotation.x=PI/2}
+ pic(v,W*.66,.52,words(420,130,'#fff6e2','#4a2f17',[['CHECK IN',84,.53]]),0,.62,.52);
+ /* a bell, a tablet and rolled towels on the counter */ball(v,.13,gold,W*.36,1.24,.28,1,.75,1);ball(v,.035,'#fff6e2',W*.36,1.36,.28);const tb=box(v,.52,.36,.04,'#4a2f17',-W*.28,1.37,.2);tb.rotation.x=-.4;const ts=add(v,new T.PlaneGeometry(.45,.29),glow('#8fe6ff'),-W*.28,1.378,.224,false);ts.rotation.x=-.4;for(let k=0;k<3;k++){const r=cyl(v,.11,.11,.42,['#ff8fb0','#8fe0c8','#ffe08a'][k],W*.06+(k-1)*.24,1.3+(k===1?.17:0),-.18,14);r.rotation.x=PI/2}
  const b=CB.brocci();b.g.position.set(-.12,.3,-.95);v.add(b.g);box(v,1.3,.3,.8,'#c98a4e',-.12,.15,-.95);g.dk={v,b,W}};
 BUILD.gym=()=>{const i=own.F?.gym.i||0,L=rm9(),g=new T.Group(),D=24,zc=ZB+D/2,{hw,h}=L,lam=m=>new T.MeshLambertMaterial(m),f=add(g,new T.PlaneGeometry(hw*2,D),lam({map:flr9(i)}),0,0,zc,false);f.rotation.x=-PI/2;
  add(g,new T.PlaneGeometry(hw*2,h),lam({map:wallTex(L.wall,L.low,1)}),0,h/2,ZB,false);const ww=2.5+i*.45,wh=2+i*.55;

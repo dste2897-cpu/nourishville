@@ -1,6 +1,6 @@
 /* ---------- Gym levels: one page, one bar. The rules are gyms() in core.js, the 3D is jgym.js ---------- */
 let glv=null,glSt=null,glCv=null;
-const GL=()=>F().gym,STAR='<svg viewBox="0 0 24 24" class="st7" aria-hidden="true"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.600l-6.300 3.600 1.500-7L2 9.400l7-.8z" fill="#ffc93d" stroke="#2b1a66" stroke-width="1.800" stroke-linejoin="round"/></svg>',
+const GL=()=>F().gym,STAR='<svg viewBox="0 0 24 24" class="st7" aria-hidden="true"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.600l-6.300 3.600 1.500-7L2 9.400l7-.8z" fill="#ffc93d" stroke="#392513" stroke-width="1.800" stroke-linejoin="round"/></svg>',
 stars=n=>`${n} ${n===1?'star':'stars'}`,glBar=g=>`<div class="jb" role="img" aria-label="${g.to?`${g.n} of ${g.to} stars`:`${stars(g.n)}`}"><i style="width:${g.to?(g.n-g.from)/(g.to-g.from)*100:100}%"></i><b>${g.to?`${g.n} of ${g.to} stars`:stars(g.n)}</b></div>`,
 glUp=x=>`${esc(x.n)}: ${x.was} to ${x.w} ${x.u}`,glWhen=d=>d===TD()?'Today':C.noon(d).toLocaleDateString('en-US',{month:'short',day:'numeric'});
 /* the map: floating gyms up a winding path, first one at the bottom. Positions are [left %, top px] of each island's middle */

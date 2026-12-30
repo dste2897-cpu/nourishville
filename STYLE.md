@@ -49,3 +49,8 @@ Working models: `concept/gyms/toy.js` (3D) and `concept/gyms/stickers.html` (2D)
 - Calm mode and reduced motion still tone all of this down. Nothing flashes.
 - Coins are earned, never sold, and celebrations never reward overdoing it.
 - The anatomy colors keep their meaning.
+
+
+---
+
+**Owner decision, December 2026:** purple is not part of the color scheme. Screens use green, cream, gold and warm brown, with coral, teal and sky blue for buildings. Brocci keeps his purple overalls, and purple clothes and furniture stay as choices.
