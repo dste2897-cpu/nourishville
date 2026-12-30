@@ -55,4 +55,4 @@ Working models: `concept/gyms/toy.js` (3D) and `concept/gyms/stickers.html` (2D)
 
 **Owner decision, December 2026:** purple is not part of the color scheme. Screens use green, cream, gold and warm brown, with coral, teal and sky blue for buildings. Brocci wears golden overalls (`concept/brocci/overalls.py`). Purple clothes and furniture stay as choices.
 
-**The park, December 2026:** it should feel like a big toy board without being a board game: a giant toy in each corner (dumbbell, heart, apple, water drop), your character on a round base, and a raised view. No dice, squares to buy, property names or play money. No tiles round the track either: the owner found them pointless.
+**The park, December 2026:** keep it a natural park. A toy-board version (tiles round the track, giant corner toys, a base under the character, a higher camera) was tried and the owner had it removed.
