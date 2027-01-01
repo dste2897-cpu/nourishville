@@ -35,7 +35,7 @@ Vinyl-toy bodies with simple newspaper-comic faces. No glossy film-style eyes, n
 - **Stance:** feet apart or mid-hop, like a game token that just landed on its tile.
 - **As stickers:** the same proportions with a thick colored outline, flat cel color, round cheeks, white highlight crescents and slapstick poses.
 - **Stay original:** never a white mustache, top hat and tuxedo together, or anything else that reads as another game's mascot.
-- **Brocci keeps his own approved design.** The anatomy model is separate too.
+- **Brocci keeps his own approved design:** the owner's flat drawing in `concept/brocci/flat-brocci.html`. Every picture of him is made from it (`node flat.js folder`, then `python3 flat.py folder`), and the 3D Brocci in `app/brocci3d.js` matches it. The anatomy model is separate too.
 
 Working models: `concept/gyms/toy.js` (3D) and `concept/gyms/stickers.html` (2D).
 
@@ -53,6 +53,6 @@ Working models: `concept/gyms/toy.js` (3D) and `concept/gyms/stickers.html` (2D)
 
 ---
 
-**Owner decision, December 2026:** purple is not part of the color scheme. Screens use green, cream, gold and warm brown, with coral, teal and sky blue for buildings. Brocci wears golden overalls (`concept/brocci/overalls.py`). Purple clothes and furniture stay as choices.
+**Owner decision, December 2026:** purple is not part of the color scheme. Screens use green, cream, gold and warm brown, with coral, teal and sky blue for buildings. Brocci wears yellow-gold overalls. Purple clothes and furniture stay as choices.
 
 **The park, December 2026:** keep it a natural park. A toy-board version (tiles round the track, giant corner toys, a base under the character, a higher camera) was tried and the owner had it removed.
