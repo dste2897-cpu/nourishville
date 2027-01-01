@@ -35,7 +35,7 @@ Vinyl-toy bodies with simple newspaper-comic faces. No glossy film-style eyes, n
 - **Stance:** feet apart or mid-hop, like a game token that just landed on its tile.
 - **As stickers:** the same proportions with a thick colored outline, flat cel color, round cheeks, white highlight crescents and slapstick poses.
 - **Stay original:** never a white mustache, top hat and tuxedo together, or anything else that reads as another game's mascot.
-- **Brocci keeps his own approved design:** the owner's flat drawing in `concept/brocci/flat-brocci.html`. Every picture of him is made from it (`node flat.js folder`, then `python3 flat.py folder`), and the 3D Brocci in `app/brocci3d.js` matches it. The anatomy model is separate too.
+- **Brocci keeps his own approved design:** the owner's flat drawing in `concept/brocci/flat-brocci.html`. Every picture of him is made from it (`node flat.js folder`, then `python3 flat.py folder`), and the 3D Brocci in `app/brocci3d.js` matches it. On screens he moves: `app/broci.js` plays the drawing's own reactions, matched to the moment. Use those reactions rather than inventing new poses. The anatomy model is separate too.
 
 Working models: `concept/gyms/toy.js` (3D) and `concept/gyms/stickers.html` (2D).
 

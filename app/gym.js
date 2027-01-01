@@ -204,7 +204,7 @@ VIEW.done=()=>{const L=S.me.last||{},G2=L.gain||[];return`<h2>${res.full?'Nice w
 draw=function(v){const c=$('#card'),y=c.scrollTop,vw=view,st=c.dataset.st;old.draw(v);const id=view+(view==='room'?g.step:'')+(view==='session'&&S.me?.sit?.log&&!stopping?'log'+g.i:'');c.dataset.st=id;c.classList.toggle('tall',(view==='room'&&['kit','plan','what','ask','ready','tip'].includes(g.step))||(view==='session'&&!!S.me?.sit?.log));document.body.classList.toggle('kitting',view==='room'&&g.step==='kit');if(st===id&&vw===view)c.scrollTop=y;else c.scrollTop=0};
 /* ---- actions */
 const L_=()=>S.me?.sit?.log,save=()=>{const s=S.me.sit;own.LS.set('sit',{...s})},re=q=>$(q)?.focus({preventScroll:true});
-let hi9=0;V.tip=()=>`<div class="ct gd"><img class="brp9" src="${ART.b_happy}" alt=""><h2>Brocci</h2></div>${food.tip(hi9)}<button class="go" data-gy="tipx">Thanks, Brocci</button>`;
+let hi9=0;V.tip=()=>`<div class="ct gd"><img class="brp9" data-bro="b_happy" data-re="idea" src="${ART.b_happy}" alt=""><h2>Brocci</h2></div>${food.tip(hi9)}<button class="go" data-gy="tipx">Thanks, Brocci</button>`;
 const AC2={hi(){g.was9=g.step;g.step='tip';hi9=0;draw();$('#card h2')?.focus?.()},tip(n){hi9=+n;draw()},tipx(){g.step=g.was9==='tip'||!g.was9?'start':g.was9;draw()},
 seat(i){if(taken(+i))return;if(g.step==='start')g.step='spot';g.seat=+i;sp=+i;if(you)you.landed=false;put();people();draw();re('[data-gy=take]')},
 take(){if(taken(g.seat)){g.seat=-1;if(!open(at,g.srv)){g.srv=free(at);fresh=true;put();say('That room just filled up, so we moved you to one with space.')}else say('Someone just took that spot.');people();draw();return}if(at==='gym')AC2.q9x();else g.step='time';people();if(wantD()){const w=g.want;g.want=null;at==='gym'?AC2.hitp(w):AC2.prog(w);return}draw()},

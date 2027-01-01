@@ -8,6 +8,6 @@ G.addEventListener('input',e=>{if(e.target.id==='fbt9')fb9.t=e.target.value});
 Object.assign(AC,{fbk9(){fb9.at=fbWas();open('fbk9')},fbk(k){fb9.k=fb9.k===k?'':k;open('fbk9');G.querySelector(`[data-a="fbk:${k}"]`)?.focus({preventScroll:true})},
  async fbsend(){if(fbBusy)return;const t=fb9.t.trim(),er=m=>{const e=$('#fbe9');if(e){e.textContent=m;e.hidden=false}else tell(m)};if(!t){er('Write a few words first.');$('#fbt9')?.focus();return}const key=own.check(t),b=G.querySelector('[data-a=fbsend]');fbBusy=true;b.disabled=true;
   try{await ONLINE.call('feedback',{text:t,kind:fb9.k,page:fb9.at||'',view:(plain9()?'simple':'game')+(soft9?', calm':''),w:innerWidth,h:innerHeight});fb9={k:'',t:''};if($('#fbt9'))shut();if(key&&key!=='watch')SOS(key);else tell('Thank you! Your note was sent.')}catch(e){er(e.message+' Your note is still here.');b.disabled=false;if(key&&key!=='watch')SOS(key)}fbBusy=false}});
-const fbB=()=>`<button class="fr pn fbb9" data-a="fbk9">${art('b_waving')}<span class="g"><b>Send feedback</b><span class="s">Tell us what's confusing or missing</span></span><span aria-hidden="true">›</span></button>`;
+const fbB=()=>`<button class="fr pn fbb9" data-a="fbk9">${art('b_waving~letter')}<span class="g"><b>Send feedback</b><span class="s">Tell us what's confusing or missing</span></span><span aria-hidden="true">›</span></button>`;
 const menu9=SC.menu;SC.menu=()=>menu9().replace('<div id="mnb"',()=>fbB()+'<div id="mnb"');
 const set8=SC.settings;SC.settings=()=>{const h=set8();return plain9()?h+fbB():h};
