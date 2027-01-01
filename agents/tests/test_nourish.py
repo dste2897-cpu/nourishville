@@ -304,3 +304,19 @@ def test_recipe_stars_are_shared_without_names(n):
     assert got == {"r": {"oat": [4.5, 2, {"tasty": 1, "easy": 1}]}, "mine": {"oat": [4, []]}}  # one vote each, and never who
     b.do("ratings", op="put", id="oat", n=0); assert b.do("ratings", op="get").json() == {"r": {"oat": [5.0, 1, {"tasty": 1, "easy": 1}]}, "mine": {}}
     assert a.do("delete_account", password=PW).status_code == 200 and b.do("ratings", op="get").json()["r"] == {}
+
+
+def test_feedback_reaches_only_the_owner(n):
+    a, b = Person(n, "a@example.com"), Person(n, "b@example.com")
+    assert a.do("feedback", text="  ").status_code == 400
+    assert a.do("feedback", text="The <b>gym</b> is hidden", kind="stuck", page="recipe:<x>", view="simple", w=390, h=780).status_code == 200
+    assert b.do("feedback", text="Nice", kind="hack", page=5, view="<script>", w="x").status_code == 200
+    assert a.do("owner").status_code == 400 and a.do("clear_feedback", id=1).status_code == 400
+    assert "hidden" not in str(sqlite3.connect(n.PATH).execute("SELECT text FROM feedback").fetchall())
+    o = owner(n); f = o.post("/api/owner", json={}).json()["feedback"]
+    assert [(x["email"], x["kind"], x["text"]) for x in f] == [("b@example.com", "", "Nice"), ("a@example.com", "stuck", "The <b>gym</b> is hidden")]
+    assert f[1]["page"] == "recipex" and f[1]["device"] == "phone, 390 by 780, simple" and f[0]["device"] == "game"
+    assert len(o.post("/api/clear_feedback", json={"id": f[0]["id"]}).json()["feedback"]) == 1
+    assert a.do("delete_account", password=PW).status_code == 200 and o.post("/api/owner", json={}).json()["feedback"] == []
+    for _ in range(19): b.do("feedback", text="x")
+    assert b.do("feedback", text="x").status_code == 400 or b.do("feedback", text="x").status_code == 429

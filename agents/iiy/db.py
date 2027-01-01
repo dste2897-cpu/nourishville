@@ -48,6 +48,7 @@ CREATE INDEX IF NOT EXISTS by_feed ON feed(user_id, id);
 DROP TABLE IF EXISTS raids;
 DROP TABLE IF EXISTS gyms;
 CREATE TABLE IF NOT EXISTS name_reports(user_id INTEGER, by_id INTEGER, name TEXT, at REAL, PRIMARY KEY(user_id, by_id));
+CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY, user_id INTEGER, kind TEXT, page TEXT, device TEXT, text TEXT, date TEXT, at REAL);
 CREATE TABLE IF NOT EXISTS barcodes(code TEXT PRIMARY KEY, data TEXT, at REAL);
 CREATE TABLE IF NOT EXISTS devices(token TEXT PRIMARY KEY, user_id INTEGER, at REAL);
 CREATE INDEX IF NOT EXISTS by_talk ON messages(client_id, id);

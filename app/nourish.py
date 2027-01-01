@@ -575,11 +575,28 @@ def push(db, u, b):
     raise ValueError("Unknown action")
 
 
+FEEDBACK = ("stuck", "broken", "idea", "love")
+
+
+def feedback(db, u, b):
+    """A note to the owner. Kept until they clear it, or the person leaves."""
+    text = str(b.get("text") or "").strip()[:1500]
+    if not text:
+        raise ValueError("Write a few words first.")
+    accounts.limit(db, f"feedback:{u['id']}", 20, 1440, "That's a lot of notes for one day. Please send more tomorrow.")
+    page = re.sub(r"[^a-z0-9]", "", str(b.get("page") or "").lower())[:20]
+    view = b.get("view") if b.get("view") in ("game", "game, calm", "simple", "simple, calm") else "game"
+    size = [n for n in (b.get("w"), b.get("h")) if type(n) in (int, float) and 0 < n < 10000]
+    device = f"{'phone' if size[0] < 700 else 'tablet or computer'}, {round(size[0])} by {round(size[1])}, {view}" if len(size) == 2 else view
+    db.run("INSERT INTO feedback(user_id,kind,page,device,text,date,at) VALUES(?,?,?,?,seal(?),?,?)", u["id"], b.get("kind") if b.get("kind") in FEEDBACK else "", page, device, text, str(today()), time.time())
+    return {}
+
+
 # ---------------------------------------------------------------- accounts
 def remove(db, u):
     """Take a person and their log out. Nightly backups that hold them are gone within about two weeks."""
     with db.all_or_nothing():
-        for t in ("logs", "sessions", "devices", "resets", "name_reports", "learned", "ratings", "friends", "cards", "feed", "phones"):
+        for t in ("logs", "sessions", "devices", "resets", "name_reports", "learned", "ratings", "friends", "cards", "feed", "phones", "feedback"):
             db.run(f"DELETE FROM {t} WHERE user_id=?", u["id"])
         db.run("DELETE FROM name_reports WHERE by_id=?", u["id"])
         db.run("DELETE FROM friends WHERE other_id=?", u["id"])
@@ -601,13 +618,16 @@ def owner_view(db):
         p["cost"] = cost("client_id=? AND date>=date(?,'-28 day')", p.pop("client_id"), d)
     with IN_TOWN:
         now = sum(time.time() - p["at"] < FRESH for p in TOWN.values())
-    return {"people": people, "now": now, "today": cost("date=?", d), "month": cost("date>=date(?,'-28 day')", d), "cap": C.MAX_AI_COST_PER_DAY, "ai": bool(os.environ.get("ANTHROPIC_API_KEY")), "invite": bool(INVITE), "alerts": notify.status(db),
+    return {"people": people, "now": now, "today": cost("date=?", d), "month": cost("date>=date(?,'-28 day')", d), "cap": C.MAX_AI_COST_PER_DAY, "ai": bool(os.environ.get("ANTHROPIC_API_KEY")), "invite": bool(INVITE), "feedback": db.all("SELECT f.id,f.kind,f.page,f.device,f.text,f.date,u.email FROM feedback f JOIN users u ON u.id=f.user_id ORDER BY f.id DESC LIMIT 200"), "alerts": notify.status(db),
             "reports": db.all("SELECT r.user_id id,u.email,r.name,COUNT(*) n FROM name_reports r JOIN users u ON u.id=r.user_id GROUP BY r.user_id")}
 
 
 def owner_action(db, name, b):
     if name == "owner": return owner_view(db)
     if name == "test_alert": return {"message": notify.test(db)}
+    if name == "clear_feedback":
+        db.run("DELETE FROM feedback WHERE id=?", int(b.get("id") or 0))
+        return owner_view(db)
     p = db.one("SELECT * FROM users WHERE id=? AND role='member'", int(b.get("id") or 0))
     if not p:
         raise ValueError("That person isn't here any more.")
@@ -670,6 +690,7 @@ def act(name, b, token, ip, device, uid):
         elif name == "barcode": out = barcode(db, u, b)
         elif name == "here": out = here(u, b)
         elif name == "wave": out = wave(u, b)
+        elif name == "feedback": out = feedback(db, u, b)
         elif name == "report": out = report(db, u, b)
         elif name == "friends": out = friends(db, u, b)
         elif name == "learn": out = learn(db, u, b)
