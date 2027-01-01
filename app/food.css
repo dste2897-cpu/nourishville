@@ -544,3 +544,6 @@ body:has(#dlg:not([hidden])) #shine{visibility:hidden!important;transition:none!
 
 /* ---------- first week card */
 .wk1 h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.wk1 p[class]:not(.s){display:flex;gap:12px;align-items:center;padding:8px 12px;border-radius:14px;margin:0}.wk1 p b{flex:none;width:76px;font-size:14px}.wk1 p.on{background:#e2f5d3;font-weight:600}.cal9{text-align:left}
+
+/* ---------- rest days and missed workouts ---------- */
+.ms9{gap:8px}.msc9 img{width:58px;height:auto;flex:none}.msc9 p{margin:0}
