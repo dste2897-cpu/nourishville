@@ -23,13 +23,8 @@ const set0=SC.settings;SC.settings=()=>{const h=set0(),d=document.createElement(
  d.content.querySelector('[data-a^="goal:wk"]')?.closest('.it').remove();for(const q of['[data-a=how]','[data-a=example]'])d.content.querySelector(q)?.remove();
  const a=P().set.alarm,al=a?.on,L=(al?`<button data-a="salarm">Turn off my ${h12(a.t)} alarm</button>`:'')+(PH9.on?'<button data-a="ph9">Phone reminders are on. Change them</button>':'');if(L)d.content.querySelector('#inst').insertAdjacentHTML('beforebegin',`<div class="pn gd"><h3>Reminders</h3>${L}</div>`)}
  const x=document.createElement('div');x.append(d.content);return x.innerHTML};
-/* the choice when signing up */
-STEP9.ui=s=>`${wbr('happy','How would you like to use it?')}<p class="s">You can change this any time in Settings.</p><div class="gd">
-<button class="pk9 ui9 ${s.ui==='game'?'on':''}" data-a="obu:game" aria-pressed="${s.ui==='game'}">${art('house')}<span class="g"><b>As a game</b><span class="s">What you log builds a town. You get a character, pets and rewards.</span></span></button>
-<button class="pk9 ui9 ${s.ui==='simple'?'on':''}" data-a="obu:simple" aria-pressed="${s.ui==='simple'}"><span class="mk9" aria-hidden="true"><i></i><i></i><i></i></span><span class="g"><b>Keep it simple</b><span class="s">Just track your meals, water and movement. No game.</span></span></button></div>
-<h3>Easily overwhelmed by busy screens?</h3>${calmB(s.calm,'obc')}${nav9(!!s.ui,'Continue')}`;
 Object.assign(DL,{ring9:()=>`<div class="ct gd ring9"><h2>${h12(P().set.alarm?.t||'07:00')}</h2><p>Your alarm is ringing.</p><button class="cta" data-a="rstop:0">Turn it off</button><button data-a="rstop:1">Snooze for 9 minutes</button></div>`});
-Object.assign(AC,{obu(v){ob.ui=v;render();again2('obu:'+v)},obc(){ob.calm=!ob.calm;setSoft(ob.calm,CM9);render();again2('obc')},
+Object.assign(AC,{
  calm9(){const v=!soft9;own.set({calm:v});setSoft(v,P().set.cm);render();tell(v?'Calm mode is on. Fine-tune it in Settings.':'Calm mode is off.')},
  cm9(k){const n={...CM9,[k]:CM9[k]?0:1};own.set({cm:n});setSoft(true,n);render();again2('cm9:'+k)},dim9(i){const n={...CM9,dim:+i};own.set({cm:n});setSoft(true,n);render();again2('dim9:'+i)},
  ui9(v){if((v==='simple')===(P().set.ui==='simple'))return;if(live||S.me?.sit){tell('Finish your workout first, then switch.');return}own.set({ui:v});for(const q of['#shine','#brop']){const e=document.querySelector(q);if(e)e.className=''}render();$('#body').scrollTop=0;tell(v==='simple'?'Simple view is on. Your town is safe if you want it back.':P().me?'Your town is back. Tap Town to see it.':'Your town is ready. Tap "Make my plan" below to choose what goes in it.');if(inn)outside()},
