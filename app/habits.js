@@ -3,7 +3,7 @@
 const hx=(s,n)=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;h^=h>>>13;h=Math.imul(h,1540483477)>>>0;return((h^h>>>15)>>>0)%n};
 const HV=t=>t.rest?10:t.moved,brk9=t=>t.meals.some(m=>m.k==='breakfast')?1:0;
 /* what, picture, progress, goal, where a tap takes you */
-const QS={water2:['Drink 2 cups of water','water',t=>t.cups,2,'a','cup'],meal1:['Log any meal','i_goals',t=>t.meals.length,1,'s','log'],sleep:['Log how you slept','club1',t=>t.sleep?1:0,1,'a','sleep'],
+const QS={water2:['Drink 2 cups of water (16 oz)','water',t=>t.cups,2,'a','cup'],meal1:['Log any meal','i_goals',t=>t.meals.length,1,'s','log'],sleep:['Log how you slept','club1',t=>t.sleep?1:0,1,'a','sleep'],
  move10:['Move 10 minutes, or take a rest day','club1',HV,10,'s','move'],veg:['Eat a vegetable','veg',t=>t.groups.has('veg')?1:0,1,'s','log'],fruit:['Eat a piece of fruit','c_apple',t=>t.groups.has('fruit')?1:0,1,'s','log'],bfast:['Log your breakfast','i_goals',brk9,1,'s','log'],
  learn:["Take Brocci's one-minute lesson",'b_waving',t=>t.learn?1:0,1,'a','les'],
  mix:['Put 3 food groups on one plate','i_goals',t=>Math.max(0,...t.meals.map(m=>new Set((m.foods||[]).map(f=>f.g).filter(g=>C.FOOD.includes(g))).size)),3,'s','log'],water:['Reach your water goal','water',t=>t.cups,0,'a','cup'],pair:['Eat a vegetable and a fruit','veg',t=>(t.groups.has('veg')?1:0)+(t.groups.has('fruit')?1:0),2,'s','log']};
@@ -51,7 +51,7 @@ const cmpQ=s=>{const N=Object.keys(PFX),[k,w,min]=hx('k'+s,2)?['p','protein',6]:
 let ls=null,lsN=0;const mkQ=id=>{const x=lcOf(id),o=[x[4],x[5],x[6]].map((v,i)=>[hx(v+TD()+lsN+i,997),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);return{id,im:lcp(x),q:x[3],o,a:x[4],f:x[2]}};
 const pickL=()=>{const k=kn(),t=TD(),due=Object.keys(k).filter(i=>lcOf(i)&&k[i][1]<=t).sort((a,b)=>k[a][1]<k[b][1]?-1:1),seen=[...cards()].filter(i=>lcOf(i)&&!k[i]),fresh=LC.map(x=>x[0]).filter(i=>!k[i]&&!seen.includes(i)),early=Object.keys(k).filter(i=>lcOf(i)&&k[i][1]>t).sort((a,b)=>k[a][1]<k[b][1]?-1:1),l=[...due,...seen,...fresh,...early].slice(0,2).map(mkQ),c=cmpQ(t+lsN);return c?[...l,c]:l};
 /* ---- your daily moment: after something you already do, one small thing */
-const DO={breakfast:['log my breakfast',t=>!!brk9(t),'s:log'],lunch:['log my lunch',t=>t.meals.some(m=>m.k==='lunch'),'s:log'],dinner:['log my dinner',t=>t.meals.some(m=>m.k==='dinner'),'s:log'],water:['drink a glass of water',t=>t.cups>0,'a:cup'],walk:['move for 10 minutes',t=>t.moved>=10||t.rest,'s:move'],veg:['eat a vegetable',t=>t.groups.has('veg'),'s:log']};
+const DO={breakfast:['log my breakfast',t=>!!brk9(t),'s:log'],lunch:['log my lunch',t=>t.meals.some(m=>m.k==='lunch'),'s:log'],dinner:['log my dinner',t=>t.meals.some(m=>m.k==='dinner'),'s:log'],water:['drink a cup of water (8 oz)',t=>t.cups>0,'a:cup'],walk:['move for 10 minutes',t=>t.moved>=10||t.rest,'s:move'],veg:['eat a vegetable',t=>t.groups.has('veg'),'s:log']};
 const AFT=['I wake up','I pour my morning drink','I brush my teeth','I sit down for lunch','I finish work','I get home','I clear the dinner table','I finish breakfast','I finish lunch','I finish dinner'];
 const cue=()=>P().cue,cueOk=(t=T())=>{const c=cue();return!!(c&&DO[c.do]?.[1](t))},reps=()=>{const c=cue();return c?Object.values(F().S).filter(x=>x.d>=c.from&&x.d<=TD()&&DO[c.do][1](x)).length:0};
 /* he brings it up around the time you chose, and only then */

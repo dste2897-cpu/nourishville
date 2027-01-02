@@ -22,7 +22,9 @@ async function eye(me,id,c){dish=null;let r=null;try{await eyeUp();r=await EYE.s
  if(scr==='log')render();else tell(me.err||'I had a look at your photo. See Meal Log.')}
 const aiMore=()=>window.ONLINE?ONLINE.me.ai:!!window.claude?.use;
 const dishP=()=>!dish||dish.me!==D||!D.src||D.st==='busy'?'':`<div class="dsh9"><p class="say">This looks like <b>${esc(dname(dish.L[0]))}</b>. Is that right?</p><div class="gd">${dish.L.map((i,k)=>`<button class="${k?'':'cta'}" data-a="dish:${i}">${k?'':'Yes, '}${esc(k?dname(i):dname(i).toLowerCase())}</button>`).join('')}<button data-a="dishno">None of these</button></div><p class="s">I only name the main dish. You choose the amount, and add any sides or sauces.</p></div>`;
-Object.assign(AC,{desc(){const t=$('#desc').value.trim();if(!t)return;const k=own.check(t);if(k&&k!=='watch'){SOS(k);return}tw=WORDS.read(t,POOL());open('typed')},
+/* a part that wasn't understood is read again with its spelling fixed, and marked as not sure, so it's always checked */
+const readFix8=t=>{const F8=POOL();return WORDS.read(t,F8).map(r=>{if(!r.no&&r.sure)return r;const f=spl8().fix(r.said);if(f===r.said)return r;const n=WORDS.read(f,F8)[0];return n&&!n.no?{...n,said:r.said,sure:false}:r})};
+Object.assign(AC,{desc(){const t=$('#desc').value.trim();if(!t)return;const k=own.check(t);if(k&&k!=='watch'){SOS(k);return}tw=readFix8(t);open('typed')},
  twoff(j){tw[+j].off=!tw[+j].off;redlg()},twx(a){const[j,d]=a.split('/'),r=tw[+j];r.x=twstep(r.x,+d);r.sure=true;redlg()},
  twq(j){const s=tw[+j].q;twput();shut();q=s;render();loadBig();$('#fq')?.focus()},
  twok(){const n=twput();shut();render();$('#desc').value='';LIVEBOX.textContent=`${n} ${n===1?'food':'foods'} added.`;$('#plate')?.scrollIntoView({block:'nearest'})},
