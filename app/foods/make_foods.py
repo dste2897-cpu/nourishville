@@ -13,6 +13,8 @@ nut = {r[0]: r for r in rows("ABBREV.txt")}
 by = {d[1].lower(): n for n, d in des.items()}
 num = lambda x: None if x == "" else float(x)
 short = lambda x: "" if x is None else f"{x:g}"
+MIC = [(11, 18), (25, 1.7), (31, 2.4), (29, 400), (20, 90), (41, 20), (10, 1300), (14, 4700), (12, 420)]  # column, Daily Value. Percent of it in 100 g, for the "My focus" tags
+def mic(n): return ",".join("" if nut[n][c] == "" else str(round(float(nut[n][c]) / dv * 100)) for c, dv in MIC)
 def per(n, g=100):  # kcal, protein, carbs, fat, fiber in g grams
     r = nut[n]; return [None if num(r[i]) is None else round(num(r[i]) * g / 100, 0 if i == 3 else 1) for i in (3, 4, 7, 5, 8)]
 
@@ -35,7 +37,7 @@ for n, (grp, name) in des.items():
     r = nut[n]; g, d = (r[-5], r[-4]) if r[-5] else ("", "")
     if name.startswith(("Avocados", "Olives")): grp = "0400"
     if grp == "0100" and re.match(r"Egg", name): grp = "0500"
-    big.append("|".join([re.sub(r"\s*\(includes.*?USDA.*?\)", "", name).replace("|", "/"), *map(short, v), GROUP.get(grp, "other"), d.replace("|", "/").lower(), g]))
+    big.append("|".join([re.sub(r"\s*\(includes.*?USDA.*?\)", "", name).replace("|", "/"), *map(short, v), GROUP.get(grp, "other"), d.replace("|", "/").lower(), g, mic(n)]))
 big.sort(key=str.lower)
 (OUT.parent / "usda.js").write_text("window.USDA=" + json.dumps("\n".join(big), ensure_ascii=False) + ";\n")
 print(len(out), "everyday foods,", len(big), "in the long list,", (OUT.parent / "usda.js").stat().st_size // 1024, "KB")

@@ -1,7 +1,7 @@
 /* ---------- NourishVille: one person's own town. Joins the saved log (store.js) and the rules (core.js) to the 3D rooms and the Coach ---------- */
 const own=DEMO&&(()=>{
 const C=CORE,LS={get(k){try{return JSON.parse(localStorage.getItem('nv-'+k))}catch(e){return null}},set(k,v){if(o.example)return;try{v==null?localStorage.removeItem('nv-'+k):localStorage.setItem('nv-'+k,JSON.stringify(v))}catch(e){}}};
-const SET={name:'',nums:false,meals:3,cups:6,move:20,wk:3,mus:'app',muv:'spotify',mul:'',al:[],tk:null,tp:null,done:false};
+const SET={name:'',nums:false,meals:3,cups:6,move:20,wk:3,mus:'app',muv:'spotify',mul:'',al:[],foc:[],tk:null,tp:null,done:false};
 /* the same interface as the real store, kept in memory: used for the example town, so nothing from it is ever saved */
 const memory=docs=>({docs,status:'example',problem:'',pending:0,item:(k,i)=>docs[k]?.items[i],write(ops){const back=[];for(const[k,i,v]of ops){const d=docs[k]??={d:k,items:{}},was=d.items[i];back.push([k,i,was&&!was.del?structuredClone(was):null]);d.items[i]=v?{...v,u:Date.now()}:{del:true,u:Date.now()}}return back},retry(){}});
 let real=null,st=null;

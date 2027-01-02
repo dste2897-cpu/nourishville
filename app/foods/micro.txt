@@ -1,0 +1,209 @@
+# ? in front = the same food, but packs differ a lot, so a looser check. For tofu we use USDA's lower entry and leave calcium out.
+# our food ~ USDA entry (- = depends on the brand or the cook, so not known)   !n,n = leave these columns out (6 = calcium)
+Apple~apples, raw, with skin
+Banana~bananas, raw
+Orange~oranges, raw, all commercial varieties
+Blueberries~blueberries, raw
+Strawberries~strawberries, raw
+Grapes~grapes, red or green
+Mango~mangos, raw
+Pineapple~pineapple, raw
+Watermelon~watermelon, raw
+Pear~pears, raw
+Peach~peaches, yellow, raw
+Kiwi~kiwifruit, green, raw
+Papaya~papayas, raw
+Dates (medjool)~dates, medjool
+Raisins~raisins, seedless
+Broccoli, cooked~broccoli, cooked, boiled, drained, without salt
+Carrots, raw~carrots, raw
+Spinach, raw~spinach, raw
+Spinach, cooked~spinach, cooked, boiled, drained, without salt
+Tomato~tomatoes, red, ripe, raw
+Cucumber~cucumber, with peel, raw
+Bell pepper~peppers, sweet, red, raw
+Green salad, no dressing~lettuce, green leaf, raw
+Green beans, cooked~beans, snap, green, cooked, boiled, drained, without salt
+Peas, cooked~peas, green, cooked, boiled, drained, without salt
+Sweetcorn, cooked~corn, sweet, yellow, cooked, boiled, drained, without salt
+Cauliflower, cooked~cauliflower, cooked, boiled, drained, without salt
+Cabbage, cooked~cabbage, cooked, boiled, drained, without salt
+Mushrooms, cooked~mushrooms, white, cooked, boiled, drained, without salt
+Kale, cooked~kale, cooked, boiled, drained, without salt
+Okra, cooked~okra, cooked, boiled, drained, without salt
+Onion, raw~onions, raw
+Mixed vegetables, cooked~vegetables, mixed, frozen, cooked, boiled, drained, without salt
+Coleslaw~-
+Potato, boiled~potatoes, boiled, cooked in skin, flesh, without salt
+Lettuce, romaine~lettuce, cos or romaine, raw
+Cherries~cherries, sweet, raw
+Lemon~lemons, raw, without peel
+Potato, baked with skin~potatoes, baked, flesh and skin, without salt
+Mashed potato, with butter and milk~potatoes, mashed, home-prepared
+Sweet potato, baked~sweet potato, cooked, baked in skin, flesh, without salt
+Yam, boiled~yam, cooked, boiled
+Cassava, boiled~cassava, raw
+Plantain, boiled~plantains, cooked
+Plantain, fried ripe~-
+White rice, cooked~rice, white, long-grain, regular & enriched & cooked
+Brown rice, cooked~rice, brown & cooked
+Jollof rice (varies by cook)~-
+Fried rice, restaurant~restaurant, chinese, fried rice
+Quinoa, cooked~quinoa, cooked
+Couscous, cooked~couscous, cooked
+Pasta, cooked~pasta, cooked, enriched, without added salt
+Whole wheat pasta, cooked~pasta, whole-wheat, cooked
+Egg noodles, cooked~noodles, egg & cooked
+Rice noodles, cooked~rice noodles, cooked
+Instant ramen, with seasoning~-
+Oatmeal, cooked in water~cereals, oats, regular and quick & unenriched, cooked with water
+Bran flakes~-
+Corn flakes~-
+Granola~-
+White bread~bread, white, commercially prepared
+Whole wheat bread~bread, whole-wheat, commercially prepared
+Bagel, plain~bagels, plain, enriched
+Naan~bread, naan, plain
+Roti or chapati~bread, chapati or roti
+Corn tortilla~tortillas, ready-to-bake or -fry, corn
+Flour tortilla~tortillas, ready-to-bake or -fry, flour
+Pita, white~bread, pita, white, enriched
+Injera (varies)~-
+Fufu (cassava, varies)~-
+Pancakes, plain~pancakes, plain
+Croissant~croissants, butter
+Crackers, buttery round~-
+Popcorn, air-popped~snacks, popcorn, air-popped
+Chicken breast, cooked, no skin~chicken, broilers or fryers, breast, meat only, cooked, roasted
+Chicken thigh, cooked, no skin~chicken, broilers or fryers, thigh, meat only, cooked, roasted
+Fried chicken thigh, battered~chicken, broilers or fryers, thigh, meat and skin, cooked, fried, batter
+Turkey breast, roasted~turkey & breast & cooked, roasted
+Ground beef, 85% lean, cooked~beef, ground, 85% lean meat / 15% fat & cooked
+Beef steak, sirloin, cooked~beef, top sirloin, steak & cooked, broiled
+Pork chop, cooked~pork, fresh, loin & chop & cooked
+Lamb or goat curry (varies)~-
+Ham, sliced~?ham, sliced
+Bacon, cooked~pork, cured, bacon & cooked
+Sausage, pork, cooked~sausage & pork & cooked
+Salmon, cooked~fish, salmon, atlantic, farmed, cooked
+Tuna, canned in water~?fish, tuna, light, canned in water, drained solids
+White fish, baked~fish, cod & cooked, dry heat
+Shrimp, cooked~crustaceans, shrimp & cooked
+Egg, boiled~egg, whole, cooked, hard-boiled
+Egg, fried~egg, whole, cooked, fried
+Omelette, plain~egg, whole, cooked, omelet
+Eggs, scrambled~egg, whole, cooked, scrambled
+Tofu, firm (packs vary)~?tofu, firm, prepared with calcium sulfate and magnesium chloride (nigari) !6
+Tempeh~tempeh
+Black beans, cooked~beans, black, mature seeds, cooked, boiled, without salt
+Kidney beans, cooked~beans, kidney & cooked, boiled, without salt
+Black-eyed peas, cooked~cowpeas, common & cooked, boiled, without salt
+Baked beans~beans, baked, canned
+Refried beans~refried beans, canned
+Chickpeas, cooked~chickpeas & cooked, boiled, without salt
+Lentils, cooked~lentils, mature seeds, cooked, boiled, without salt
+Dal (varies by cook)~-
+Edamame, shelled~edamame, frozen, prepared
+Hummus~hummus, commercial
+Protein powder, whey~-
+Avocado~avocados, raw, california
+Olive oil~oil, olive
+Butter~butter, without salt
+Mayonnaise~salad dressing, mayonnaise, regular
+Peanut butter~peanut butter, smooth style, without salt
+Almonds~nuts, almonds
+Peanuts, roasted~peanuts, all types, dry-roasted, without salt
+Walnuts~nuts, walnuts, english
+Chia seeds~seeds, chia seeds, dried
+Ranch dressing~-
+Milk, whole~milk, whole, 3.25% milkfat, with added vitamin d
+Milk, 2%~milk, reduced fat, fluid, 2% milkfat, with added vitamin a and vitamin d
+Soy milk, unsweetened~-
+Almond milk, unsweetened~-
+Yogurt, plain whole milk~yogurt, plain, whole milk
+Greek yogurt, plain nonfat~yogurt, greek, plain, nonfat
+Fruit yogurt, low fat~yogurt, fruit, low fat !5
+Cheddar cheese~cheese, cheddar
+Mozzarella~cheese, mozzarella, whole milk
+Cottage cheese, low fat~cheese, cottage, lowfat, 2% milkfat
+Paneer (varies)~-
+Ice cream, vanilla~ice creams, vanilla
+Water~-
+Sparkling water, plain~-
+Coffee, black~beverages, coffee, brewed, prepared with tap water
+Tea, unsweetened~beverages, tea, black, brewed, prepared with tap water
+Cappuccino, whole milk~-
+Latte, whole milk~-
+Orange juice~orange juice, raw
+Coconut water~nuts, coconut water
+Cola~-
+Diet cola~-
+Sports drink~-
+Beer~alcoholic beverage, beer, regular
+Wine~alcoholic beverage, wine, table, red
+Cheese pizza~fast food, pizza chain, 14" pizza, cheese topping, regular crust
+Pepperoni pizza~fast food, pizza chain, 14" pizza, pepperoni topping, regular crust
+Hamburger, plain bun~-
+Cheeseburger, fast food~-
+French fries~fast foods, potato, french fried
+Chicken nuggets~-
+Ham and cheese sandwich (varies)~-
+Turkey sandwich (varies)~-
+Peanut butter and jelly sandwich (varies)~-
+Chicken wrap (varies)~-
+Hot dog in bun~-
+Burrito, bean and cheese~-
+Beef taco, hard shell~-
+Macaroni and cheese~-
+Spaghetti with meat sauce~-
+Lasagne with meat~-
+Sushi roll, California~-
+Pad thai (varies)~-
+Chicken curry with sauce (varies)~-
+Egusi soup (varies)~-
+Vegetable soup~-
+Chicken noodle soup~-
+Falafel~falafel, home-prepared
+Samosa, vegetable~-
+Potato chips~snacks, potato chips, plain, salted
+Tortilla chips~-
+Milk chocolate~candies, milk chocolate
+Dark chocolate, 70%~chocolate, dark, 70-85%
+Chocolate chip cookie~cookies, chocolate chip
+Doughnut, glazed~doughnuts, yeast-leavened, glazed
+Muffin, blueberry~muffins, blueberry, commercially prepared
+Chocolate cake, frosted~-
+Cereal bar~-
+Protein bar (varies)~-
+Sugar~sugars, granulated
+Honey~honey
+Jam~jams and preserves
+Ketchup~catsup
+Tomato salsa~sauce, salsa, ready-to-serve
+== recipes
+scramble~1?~tofu, firm, prepared with calcium sulfate and magnesium chloride (nigari)=200!6; oil, olive=4.5; onions, cooked, boiled, drained, without salt=40; peppers, sweet, red, cooked, boiled, drained, without salt=37; spinach, cooked, boiled, drained, without salt=30; leavening agents, yeast, baker's, active dry=5!1,2,3; spices, turmeric=0.7
+oat~1~cereals, oats, regular and quick, not fortified, dry=40; milk, reduced fat, fluid, 2% milkfat, with added vitamin a and vitamin d=244; bananas, raw=59; blueberries, raw=49; honey=7
+toast~1~bread, whole-wheat, commercially prepared=64; avocados, raw, california=70; egg, whole, cooked, hard-boiled=50; tomatoes, red, ripe, raw, year=75
+chicken~1~chicken, broilers or fryers, breast, meat only, cooked, roasted=112; quinoa, cooked=185; vegetables, mixed, frozen, cooked, boiled, drained, without salt=91; oil, olive=9
+salad~1?~tofu, firm, prepared with calcium sulfate and magnesium chloride (nigari)=150!6; lettuce, green leaf, raw=72; tomatoes, red, ripe, raw, year=90; cucumber, with peel, raw=52; salad dressing, sesame seed dressing=15; oil, olive=9
+lentil~1~lentils, pink or red, raw=96; onions, cooked, boiled, drained, without salt=55; carrots, cooked, boiled, drained, without salt=61; tomatoes, red, ripe, canned, packed in tomato juice=120; oil, olive=9
+teriyaki~1?~tofu, firm, prepared with calcium sulfate and magnesium chloride (nigari)=200!6; broccoli, cooked, boiled, drained, without salt=91; peppers, sweet, red, cooked, boiled, drained, without salt=60; sauce, teriyaki, ready-to-serve=36; rice, white, long-grain, regular, enriched, cooked=158; oil, olive=9
+curry~1?~tofu, firm, prepared with calcium sulfate and magnesium chloride (nigari)=150!6; peas and carrots, frozen, cooked, boiled, drained, without salt=140; nuts, coconut milk, canned=113; spices, curry powder=4; rice, white, long-grain, regular, enriched, cooked=119; oil, olive=4.5
+jollof~2~chicken, broilers or fryers, dark meat, thigh, meat only, raw=200; rice, white, long-grain, regular, raw, enriched=139; tomatoes, red, ripe, canned, packed in tomato juice=200; peppers, sweet, red, cooked, boiled, drained, without salt=50; onions, cooked, boiled, drained, without salt=55; plantains, raw=90; oil, olive=28
+bowl~1~strawberries, frozen, unsweetened=149; bananas, raw=59; yogurt, plain, whole milk=61; seeds, chia seeds, dried=4
+eggwrap~1~tortillas, ready-to-bake or -fry, whole wheat=50; egg, whole, cooked, scrambled=100; spinach, cooked, boiled, drained, without salt=30; cheese, cheddar=15; oil, olive=4.5
+quesa~1~tortillas, ready-to-bake or -fry, flour, shelf stable=98; beans, black, mature seeds, cooked, boiled, without salt=86; cheese, cheddar=38; peppers, sweet, red, cooked, boiled, drained, without salt=37; oil, olive=4.5
+tunabean~1~fish, tuna, light, canned in water, drained solids=113; beans, white, mature seeds, canned=131; tomatoes, red, ripe, raw, year=75; lettuce, green leaf, raw=36; oil, olive=13.5; lemon juice, raw=15
+pnoodle~1~pasta, dry, enriched=75; peas, green, frozen, cooked, boiled, drained, without salt=80; peanut butter, smooth style, without salt=32; soy sauce made from soy and wheat (shoyu)=16; honey=7
+tray~1~chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids=120; broccoli, cooked, boiled, drained, without salt=91; carrots, cooked, boiled, drained, without salt=61; peppers, sweet, red, cooked, boiled, drained, without salt=60; oil, olive=13.5; spices, paprika=1.1
+stuffed~1~peppers, sweet, red, cooked, boiled, drained, without salt=238; rice, brown, long-grain, cooked=98; beans, black, mature seeds, cooked, boiled, without salt=86; tomatoes, red, ripe, canned, packed in tomato juice=80; cheese, cheddar=28
+minestrone~1~carrots, cooked, boiled, drained, without salt=61; squash, summer, zucchini, includes skin, cooked, boiled, drained, without salt=62; tomatoes, red, ripe, canned, packed in tomato juice=240; beans, kidney, red, mature seeds, canned, drained solids=88; pasta, dry, enriched=30; oil, olive=9
+hummusplate~1~hummus, commercial=60; carrots, raw=61; cucumber, with peel, raw=52; peppers, sweet, red, raw=60; tomatoes, red, ripe, raw, year=75
+shak~2~egg, whole, cooked, poached=200; tomatoes, red, ripe, canned, packed in tomato juice=400; peppers, sweet, red, cooked, boiled, drained, without salt=150; onions, cooked, boiled, drained, without salt=100; oil, olive=13.5; spices, cumin seed=2; spices, paprika=2; cheese, feta=30; bread, whole-wheat, commercially prepared=64
+tacos~2~tortillas, ready-to-bake or -fry, corn=156; beans, black, mature seeds, cooked, boiled, without salt=240; cabbage, red, raw=89; avocados, raw, california=70; cheese, cheddar=30; sauce, salsa, ready-to-serve=65; lime juice, raw=30
+ricebowl~2?~rice, brown, long-grain, cooked=390; tofu, firm, prepared with calcium sulfate and magnesium chloride (nigari)=200!6; egg, whole, cooked, fried=92; spinach, cooked, boiled, drained, without salt=110; carrots, raw=61; mushrooms, white, cooked, boiled, drained, without salt=100; mung beans, mature seeds, sprouted, cooked, boiled, drained, without salt=104; oil, sesame=13.5; soy sauce made from soy and wheat (shoyu)=16; seeds, sesame seeds, whole, dried=3
+tagine~3~chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids=250; tomatoes, red, ripe, canned, packed in tomato juice=400; carrots, cooked, boiled, drained, without salt=122; squash, summer, zucchini, includes skin, cooked, boiled, drained, without salt=196; onions, cooked, boiled, drained, without salt=100; apricots, dried, sulfured, uncooked=40; oil, olive=13.5; spices, cumin seed=2; spices, cinnamon=2.6; couscous, dry=100; nuts, almonds=20
+bites~1~bananas, raw=118; peanut butter, smooth style, without salt=24; seeds, chia seeds, dried=4
+parfait~1~yogurt, greek, plain, nonfat=170; strawberries, raw=75; blueberries, raw=37; cereals ready-to-eat, granola, homemade=30
+fruitsalad~1~oranges, raw, all commercial varieties=140; kiwifruit, green, raw=75; strawberries, raw=75; grapes, red or green=75; lime juice, raw=15
+apples~1~apples, raw, with skin=180; butter, without salt=5; spices, cinnamon=1.3; nuts, walnuts, english=15; yogurt, greek, plain, nonfat=60

@@ -12,6 +12,8 @@ const CU9=[['Easy breakfasts','scramble oat toast eggwrap parfait'],['Bowls, sal
 const mini9=(r,x='')=>`<button class="pn mn9" data-s="recipe:${r.id}">${art(r.img)}<b>${r.n}</b>${x}</button>`;
 const sec9=(t,s,h,c='')=>`<section class="rs9 ${c}"><div class="rw"><h3 class="g">${t}</h3><span class="s">${s}</span></div><div class="rl9" role="group" aria-label="${t}">${h}</div></section>`;
 const rows9=L=>{const near=L.map(r=>[r,miss9(r).length,need9(r)]).filter(x=>x[1]<x[2]&&x[1]<=x[2]/2).sort((a,b)=>a[1]-b[1]||a[0].min-b[0].min).slice(0,6),best=L.filter(r=>{const q=RTG9.d[r.id];return q&&q[1]>=3&&q[0]>=4}).sort((a,b)=>RTG9.d[b.id][0]-RTG9.d[a.id][0]).slice(0,6),used=new Set,out=[];
+ for(const k of focs8()){const B=L.filter(r=>pr8(r,k)>=9.5&&!warnR(r)).sort((a,b)=>pr8(b,k)-pr8(a,k)).slice(0,6);if(B.length)out.push(sec9(`More ${FX8[k][1]}`,'',B.map(r=>mini9(r,`<span class="s">${pct8(pr8(r,k))}</span>`)).join('')))}
+ if(!focs8().length)out.push('<button class="pn rw fxb8" data-s="focus"><span class="g"><b>Want more iron, vitamin C or fiber?</b><span class="s">Choose your focus and see the meals that have it</span></span><span aria-hidden="true">›</span></button>');
  if(near.length)out.push(sec9('Nearly ready in your kitchen','',near.map(([r,m,n])=>mini9(r,`<span class="s gn">${m?`${n-m} of ${n} at home`:'You have it all'}</span>`)).join('')));
  if(best.length)out.push(sec9('Members love these','',best.map(r=>mini9(r,star9(r))).join('')));
  const add=(t,A)=>{if(A.length){A.forEach(r=>used.add(r.id));out.push(sec9(t,A.length>2?`${A.length} recipes`:'',A.map(card).join('')))}};
